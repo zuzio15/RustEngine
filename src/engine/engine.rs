@@ -1,0 +1,109 @@
+use std::io;
+use crate::structure::World;
+use crate::ui::genenrate_world;
+
+pub fn engine_loop(mut world: World){
+
+    loop{
+        genenrate_world(&world);
+        let input =ask_for_input();
+        match  input {
+            EngineActions::AddBlock=> {
+                let data = ask_add_block();
+                world.add_block(data.0, data.1, data.2, data.3, data.4);
+            },
+            EngineActions::DeleteBlock=>{world.delete_block(ask_delete_block())},
+            //EditBlock=>,
+            EngineActions::AddItem=>{
+                let data = ask_add_item();
+                world.add_item(data.0, data.1, data.2, data.3, data.4, data.5);
+            },
+            EngineActions::DeleteItem=>{world.delete_item(ask_delete_item())},
+            //EditItem=>,
+            //EditCharacter=>,
+            EngineActions::StartGameLoop=>break,
+        }
+        println!("");
+
+
+    }
+}
+
+enum EngineActions{
+    AddBlock,
+    DeleteBlock,
+    //EditBlock,
+    AddItem,
+    DeleteItem,
+    //EditItem,
+    //EditCharacter,
+    StartGameLoop,
+}
+
+fn ask_for_input()-> EngineActions {
+    println!("Enter your choice(1-2/4-5): ");
+
+    let stdin = io::stdin();
+    let input = &mut String::new();
+
+    input.clear();
+    stdin.read_line(input);
+
+    match input.trim() {
+        "1" => return EngineActions::AddBlock,
+        "2" => return EngineActions::DeleteBlock,
+
+        "4" => return EngineActions::AddItem,
+        "5" => return EngineActions::DeleteItem,
+        _=> return EngineActions::StartGameLoop,
+    }
+
+}
+
+fn ask_add_block()->(i32,i32,i32,i32,bool) {
+    println!("Enter 2 numbers (0-19) for block positions: ");
+
+    let stdin = io::stdin();
+    let input = &mut String::new();
+    input.clear();
+    stdin.read_line(input);
+    let parts: Vec<i32> = input
+        .split_whitespace()
+        .map(|s| s.parse().expect("Invalid number"))
+        .collect();
+    return (parts[0],parts[1],1,1,true);
+}
+
+fn ask_delete_block()->(i32) {
+    println!("Give block ID: ");
+    let stdin = io::stdin();
+    let input = &mut String::new();
+    input.clear();
+    stdin.read_line(input);
+    return input.trim().parse().expect("Invalid number");
+
+}
+
+fn ask_add_item()->(i32,i32,i32,i32,bool,bool) {
+    println!("Enter 2 numbers (0-19) for item positions: ");
+
+    let stdin = io::stdin();
+    let input = &mut String::new();
+    input.clear();
+    stdin.read_line(input);
+    let parts: Vec<i32> = input
+        .split_whitespace()
+        .map(|s| s.parse().expect("Invalid number"))
+        .collect();
+    return (parts[0],parts[1],1,1,true,true);
+}
+
+fn ask_delete_item()->(i32) {
+    println!("Give item ID: ");
+    let stdin = io::stdin();
+    let input = &mut String::new();
+    input.clear();
+    stdin.read_line(input);
+    return input.trim().parse().expect("Invalid number");
+
+}
