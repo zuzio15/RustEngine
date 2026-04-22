@@ -1,9 +1,9 @@
 mod block;
 mod item;
 mod character;
-mod world;
+mod scene;
 
 pub use block::Block;
 pub use item::Item;
 pub use character::Character;
-pub use world::World;
+pub use scene::Scene;

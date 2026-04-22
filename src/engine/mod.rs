@@ -1,4 +1,4 @@
 mod engine;
-mod game;
+pub(crate) mod game;
 
 pub use engine::engine_loop;

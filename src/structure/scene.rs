@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 use crate::structure::{Block, Item, Character};
 
-pub struct World{
+pub struct Scene {
     pub blocks: HashMap<i32,Block>,
     pub items: HashMap<i32,Item>,
     pub character: Character,
@@ -10,10 +10,10 @@ pub struct World{
 }
 
 
-impl World {
+impl Scene {
 
-    pub fn new(character: Character) -> World {
-        World{
+    pub fn new(character: Character) -> Scene {
+        Scene {
             blocks: HashMap::new(),
             items: HashMap::new(),
             character,

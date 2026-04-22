@@ -1,27 +1,29 @@
 use std::io;
-use crate::structure::World;
+use crate::engine::game::game_loop;
+use crate::structure::Scene;
 use crate::ui::genenrate_world;
 
-pub fn engine_loop(mut world: World){
+pub fn engine_loop(mut scene: Scene){
 
     loop{
-        genenrate_world(&world);
+        genenrate_world(&scene);
         let input =ask_for_input();
         match  input {
             EngineActions::AddBlock=> {
                 let data = ask_add_block();
-                world.add_block(data.0, data.1, data.2, data.3, data.4);
+                scene.add_block(data.0, data.1, data.2, data.3, data.4);
             },
-            EngineActions::DeleteBlock=>{world.delete_block(ask_delete_block())},
+            EngineActions::DeleteBlock=>{ scene.delete_block(ask_delete_block())},
             //EditBlock=>,
             EngineActions::AddItem=>{
                 let data = ask_add_item();
-                world.add_item(data.0, data.1, data.2, data.3, data.4, data.5);
+                scene.add_item(data.0, data.1, data.2, data.3, data.4, data.5);
             },
-            EngineActions::DeleteItem=>{world.delete_item(ask_delete_item())},
+            EngineActions::DeleteItem=>{ scene.delete_item(ask_delete_item())},
             //EditItem=>,
             //EditCharacter=>,
-            EngineActions::StartGameLoop=>break,
+            EngineActions::StartGameLoop=>game_loop(&mut scene),
+            EngineActions::StopEngine=>break,
         }
         println!("");
 
@@ -38,6 +40,7 @@ enum EngineActions{
     //EditItem,
     //EditCharacter,
     StartGameLoop,
+    StopEngine,
 }
 
 fn ask_for_input()-> EngineActions {
@@ -55,7 +58,9 @@ fn ask_for_input()-> EngineActions {
 
         "4" => return EngineActions::AddItem,
         "5" => return EngineActions::DeleteItem,
-        _=> return EngineActions::StartGameLoop,
+        
+        "8"=> return EngineActions::StartGameLoop,
+        _ => return EngineActions::StopEngine,
     }
 
 }
@@ -74,7 +79,7 @@ fn ask_add_block()->(i32,i32,i32,i32,bool) {
     return (parts[0],parts[1],1,1,true);
 }
 
-fn ask_delete_block()->(i32) {
+fn ask_delete_block()->i32 {
     println!("Give block ID: ");
     let stdin = io::stdin();
     let input = &mut String::new();
@@ -98,7 +103,7 @@ fn ask_add_item()->(i32,i32,i32,i32,bool,bool) {
     return (parts[0],parts[1],1,1,true,true);
 }
 
-fn ask_delete_item()->(i32) {
+fn ask_delete_item()->i32 {
     println!("Give item ID: ");
     let stdin = io::stdin();
     let input = &mut String::new();
