@@ -15,7 +15,7 @@ pub struct Vector2d {
 
 
 impl Vector2d{
-    fn new(x:f32,y:f32)->Vector2d{
+    pub(crate) fn new(x:f32, y:f32) ->Vector2d{
         Vector2d{
             x,y
         }
@@ -28,12 +28,12 @@ impl Vector2d{
     fn length(&self)->f32{
         (self.x.powi(2)+self.y.powi(2)).sqrt()
     }
-    fn normalize(&self)->Vector2d{
+    pub fn normalize(&self)->Vector2d{
         let len = self.length();
         Vector2d::new(self.x/len,self.y/len)
     }
 
-    fn lerp(&self,other:&Vector2d,t:f32)->Vector2d{
+    pub(crate) fn lerp(&self, other:&Vector2d, t:f32) ->Vector2d{
         Vector2d::new(
             self.x + (other.x - self.x) * t,
             self.y + (other.y - self.y) * t,

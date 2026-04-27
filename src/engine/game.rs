@@ -6,7 +6,7 @@ use crate::systems::move_character;
 
 pub fn game_loop(scene: &mut Scene){
     loop{
-       genenrate_world(&scene);
+       //genenrate_world(&scene);
        let input =ask_for_game_input();
         match input {
             GameActions::MoveLeft=>move_character(scene, MoveLeft),

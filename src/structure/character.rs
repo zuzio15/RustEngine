@@ -1,26 +1,27 @@
+use crate::systems::Vector2d;
+
 pub struct Character {
     pub(crate) character_id: i32,
-    pub(crate) x: i32,
-    pub(crate) y: i32,
-    pub(crate) width: i32,
-    pub(crate) height: i32,
-    pub(crate) speed: i32,
-    //jump_height: i32,
+    pub(crate) position: Vector2d,
+    pub(crate) width: f32,
+    pub(crate) height: f32,
+    pub(crate) velocity: Vector2d,
+    //jump_height: f32,
     //inventory: ?,
+    //acceleration: Vector2d
      is_solid: bool,
 
 }
 
 impl Character {
-    pub fn new(character_id: i32, x: i32, y: i32, width: i32, height: i32, speed: i32, is_solid: bool) -> Character {
+    pub fn new(character_id: i32, position:Vector2d, width: f32, height: f32, velocity: Vector2d, is_solid: bool) -> Character {
         Character {
             character_id,
-            x,
-            y,
+            position,
             width,
             height,
             is_solid,
-            speed,
+            velocity,
         }
 
     }

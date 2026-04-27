@@ -2,18 +2,26 @@ use crate::structure::Scene;
 use crate::engine::game::GameActions;
 
 use crate::systems::collision::check_collision;
+use crate::systems::Vector2d;
 
 pub fn move_character(scene: &mut Scene, direction:GameActions){
-    
-    let mut x_temp= scene.character.x;
+    //nie hardkodowac!!!!!!!!!!!!
+
     match direction {
-        GameActions::MoveLeft => {x_temp= x_temp- scene.character.speed}, //kolizja po drodze?
-        GameActions::MoveRight => {x_temp= x_temp+ scene.character.speed},
+        GameActions::MoveLeft => {scene.character.velocity=Vector2d::new(-10.0,0.0); },
+        GameActions::MoveRight => {scene.character.velocity=Vector2d::new(10.0,0.0); },
         _ => {},
     }
     println!("probuje ruszyc postac");
-    if !check_collision(scene, x_temp, scene.character.y){
-        scene.character.x=x_temp;
+    let (collision,time,_,_)=check_collision(scene);
+    if !collision{
+
+        scene.character.position=scene.character.position+scene.character.velocity;
         println!("ruszylem postac");
     }
+    else{
+        scene.character.position=scene.character.position+scene.character.position.lerp(&scene.character.velocity,time);
+            println!("byla kolizja ale ruszylem postac");
+    }
 }
+

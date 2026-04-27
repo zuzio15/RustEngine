@@ -1,23 +1,25 @@
 use std::io;
 use crate::engine::game::game_loop;
 use crate::structure::Scene;
+use crate::systems::Vector2d;
 use crate::ui::genenrate_world;
 
 pub fn engine_loop(mut scene: Scene){
-
+    scene.add_block(Vector2d::new(50f32,5f32),10f32,10f32,true);
+    println!("bloki:{}", scene.blocks.len());
     loop{
-        genenrate_world(&scene);
+        //genenrate_world(&scene);
         let input =ask_for_input();
         match  input {
             EngineActions::AddBlock=> {
                 let data = ask_add_block();
-                scene.add_block(data.0, data.1, data.2, data.3, data.4);
+                //scene.add_block(data.0, data.1, data.2, data.3, data.4);
             },
             EngineActions::DeleteBlock=>{ scene.delete_block(ask_delete_block())},
             //EditBlock=>,
             EngineActions::AddItem=>{
                 let data = ask_add_item();
-                scene.add_item(data.0, data.1, data.2, data.3, data.4, data.5);
+                //scene.add_item(data.0, data.1, data.2, data.3, data.4, data.5);
             },
             EngineActions::DeleteItem=>{ scene.delete_item(ask_delete_item())},
             //EditItem=>,
