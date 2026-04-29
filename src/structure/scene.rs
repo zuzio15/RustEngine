@@ -49,7 +49,22 @@ impl Scene {
     }
     //pozmieniac i pododawac spatail grid
     pub(crate) fn delete_block(&mut self, block_id: i32){
+
+
+        let block=self.blocks.get(&block_id).unwrap();
+        let min_x= (block.position.x/self.cell_size as f32).floor() as i32;
+        let max_x= ((block.position.x+block.width)/self.cell_size as f32).floor() as i32;
+        let min_y= (block.position.y/self.cell_size as f32).floor() as i32;
+        let max_y= ((block.position.y+block.height)/self.cell_size as f32).floor() as i32;
         self.blocks.remove(&block_id);
+        for i in min_x ..=max_x {
+            for j in  min_y ..=max_y {
+                self.spatial_grid.get_mut(&(i,j)).unwrap().retain(|&x| x != block_id);
+
+            }
+        }
+
+
     }
 
     pub(crate) fn add_item(&mut self, position:Vector2d, width: f32, height: f32, is_solid: bool, is_pickable: bool) {

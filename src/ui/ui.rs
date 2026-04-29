@@ -5,7 +5,7 @@ use eframe::egui::{vec2, Color32, Pos2, Rect, Sense, Stroke, Vec2};
 use eframe::Frame;
 use crate::engine;
 use crate::structure::Scene;
-pub fn ui_main(scene: &Scene) {
+pub fn ui_main(scene: Scene) {
     let options = eframe::NativeOptions::default();
 
     eframe::run_native(
@@ -15,9 +15,9 @@ pub fn ui_main(scene: &Scene) {
     );
 }
 
-struct MyUi<'a> {
+struct MyUi {
     label: String,
-    scene: &'a Scene,
+    scene: Scene,
     block_add_input: BlockAddInput,
 
 }
@@ -29,28 +29,33 @@ struct BlockAddInput{
     height: String,
 }
 
-impl<'a> MyUi<'a> {
-    fn new(_cc: &eframe::CreationContext<'_>, scene:  &'a Scene) -> Self {
+impl MyUi {
+    fn new(_cc: &eframe::CreationContext<'_>, scene:  Scene) -> Self {
         MyUi{label: "Component list".to_string(), scene, block_add_input: BlockAddInput{x:String::new(),y:String::new(),width:String::new(),height:String::new()}}
     }
 
     fn sidebar(&mut self, ui: &mut egui::Ui){
+        let mut to_delete=None;
         ui.vertical(|ui| {
             ui.label(&self.label);
             for (block_id,_) in self.scene.blocks.iter(){
                 ui.horizontal(|ui| {
                     ui.label(block_id.to_string());
-                    ui.button("delete");
+                    if ui.button("delete").clicked(){
+                         to_delete = Some(*block_id);
+                    }
                 });
 
             }
+            if let Some(id)=to_delete{engine::delete_block_parser(&mut self.scene, id);};
+
             ui.label("Add new block");
             let add_block_x = ui.text_edit_singleline(&mut self.block_add_input.x);
             let add_block_y = ui.text_edit_singleline(&mut self.block_add_input.y);
             let add_block_width = ui.text_edit_singleline(&mut self.block_add_input.width);
             let add_block_height = ui.text_edit_singleline(&mut self.block_add_input.height);
             if ui.button("Add block").clicked(){
-                engine::add_block_parser(mut self.scene,&self.block_add_input.x,&self.block_add_input.y,&self.block_add_input.width,&self.block_add_input.height);
+                engine::add_block_parser(&mut self.scene,&self.block_add_input.x,&self.block_add_input.y,&self.block_add_input.width,&self.block_add_input.height);
             }
         });
 
@@ -82,7 +87,7 @@ impl<'a> MyUi<'a> {
     }
 }
 
-impl<'a> App for MyUi<'a> {
+impl App for MyUi {
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
         egui::CentralPanel::default().frame(egui::Frame::none().fill(Color32::from_rgb(232,228,216)))
             .show_inside(ui, |ui| {

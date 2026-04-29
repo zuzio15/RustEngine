@@ -6,9 +6,6 @@ mod systems;
 
 use crate::structure::Scene;
 use crate::structure::Character;
-
-
-use crate::engine::engine_main;
 use crate::systems::{check_collision, Vector2d};
 use crate::ui::ui_main;
 
@@ -30,7 +27,7 @@ fn main() {
     let a=check_collision(&mut scene2).0;
     println!("{}", a);*/
 
-    //engine_main(scene);
-    ui_main(&scene);
+
+    ui_main(scene);
 
 }
