@@ -1,3 +1,3 @@
 mod ui;
 
-pub use ui::genenrate_world;
+pub use ui::ui_main;

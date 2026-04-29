@@ -1,7 +1,6 @@
 use std::io;
 use crate::engine::game::GameActions::{EndGame, MoveLeft, MoveRight};
 use crate::structure::Scene;
-use crate::ui::genenrate_world;
 use crate::systems::move_character;
 
 pub fn game_loop(scene: &mut Scene){

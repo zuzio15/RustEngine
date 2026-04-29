@@ -2,14 +2,12 @@ use std::io;
 use crate::engine::game::game_loop;
 use crate::structure::Scene;
 use crate::systems::Vector2d;
-use crate::ui::genenrate_world;
+use crate::ui::ui_main;
 
 pub fn engine_loop(mut scene: Scene){
-    scene.add_block(Vector2d::new(50f32,5f32),10f32,10f32,true);
-    println!("bloki:{}", scene.blocks.len());
-    loop{
-        //genenrate_world(&scene);
-        let input =ask_for_input();
+    ui_main(&scene);
+    
+    let input =ask_for_input();
         match  input {
             EngineActions::AddBlock=> {
                 let data = ask_add_block();
@@ -25,13 +23,13 @@ pub fn engine_loop(mut scene: Scene){
             //EditItem=>,
             //EditCharacter=>,
             EngineActions::StartGameLoop=>game_loop(&mut scene),
-            EngineActions::StopEngine=>break,
+            EngineActions::StopEngine=>{}
         }
         println!("");
 
 
     }
-}
+
 
 enum EngineActions{
     AddBlock,
