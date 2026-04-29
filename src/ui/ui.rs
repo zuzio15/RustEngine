@@ -3,6 +3,7 @@ use eframe::App;
 use eframe::egui;
 use eframe::egui::{vec2, Color32, Pos2, Rect, Sense, Stroke, Vec2};
 use eframe::Frame;
+use crate::engine;
 use crate::structure::Scene;
 pub fn ui_main(scene: &Scene) {
     let options = eframe::NativeOptions::default();
@@ -48,7 +49,9 @@ impl<'a> MyUi<'a> {
             let add_block_y = ui.text_edit_singleline(&mut self.block_add_input.y);
             let add_block_width = ui.text_edit_singleline(&mut self.block_add_input.width);
             let add_block_height = ui.text_edit_singleline(&mut self.block_add_input.height);
-            ui.button("Add block");
+            if ui.button("Add block").clicked(){
+                engine::add_block_parser(mut self.scene,&self.block_add_input.x,&self.block_add_input.y,&self.block_add_input.width,&self.block_add_input.height);
+            }
         });
 
 

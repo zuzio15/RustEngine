@@ -4,33 +4,18 @@ use crate::structure::Scene;
 use crate::systems::Vector2d;
 use crate::ui::ui_main;
 
-pub fn engine_loop(mut scene: Scene){
+
+pub fn engine_main(mut scene: Scene) {
     ui_main(&scene);
+
+
+}
+
+pub fn add_block_parser(scene:&mut Scene,x:&String,y:&String,width:&String,height:&String){
     
-    let input =ask_for_input();
-        match  input {
-            EngineActions::AddBlock=> {
-                let data = ask_add_block();
-                //scene.add_block(data.0, data.1, data.2, data.3, data.4);
-            },
-            EngineActions::DeleteBlock=>{ scene.delete_block(ask_delete_block())},
-            //EditBlock=>,
-            EngineActions::AddItem=>{
-                let data = ask_add_item();
-                //scene.add_item(data.0, data.1, data.2, data.3, data.4, data.5);
-            },
-            EngineActions::DeleteItem=>{ scene.delete_item(ask_delete_item())},
-            //EditItem=>,
-            //EditCharacter=>,
-            EngineActions::StartGameLoop=>game_loop(&mut scene),
-            EngineActions::StopEngine=>{}
-        }
-        println!("");
-
-
-    }
-
-
+    let parsed=(x.parse::<f32>().unwrap(),y.parse::<f32>().unwrap(),width.parse::<f32>().unwrap(),height.parse::<f32>().unwrap());
+    Scene::add_block( scene,Vector2d::new(parsed.0,parsed.1),parsed.2,parsed.3,true);
+}
 enum EngineActions{
     AddBlock,
     DeleteBlock,
