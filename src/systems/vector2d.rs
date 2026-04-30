@@ -6,7 +6,7 @@ use std::ops::Div;
 
 
 
-
+//DODAC EQUALS
 #[derive(Debug, Clone, Copy)]
 pub struct Vector2d {
     pub x: f32,

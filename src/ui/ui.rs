@@ -116,8 +116,10 @@ impl MyUi {
                     direction.y -= 1.0;
                 }
             });
+            if direction.x != 0f32 || direction.y != 0f32 {   // zmienic na equals
+                move_character( self.runtime_scene.as_mut().unwrap(),direction);
+            }
 
-            move_character( self.runtime_scene.as_mut().unwrap(),direction);
         }
 
 

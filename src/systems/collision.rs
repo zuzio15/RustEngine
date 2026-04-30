@@ -71,18 +71,7 @@ pub fn check_collision(scene: &mut Scene) ->(bool,f32,Vector2d,i32){
 
 /*
 fn check_item_collision(scene: &mut Scene, x: i32, y: i32) ->bool{
-    let mut flag = false;
-    for (_,item) in scene.items.iter() {
-        if item.is_solid{
-            if !(item.x+item.width<=x||x+ scene.character.width<=item.x){
-                if flag==false {flag = true} else {return true }
-            }
-            if !(item.y+item.height<=y||y+ scene.character.height<=item.y){
-                if flag== true {return true};
-            }
-        }
 
-    }
     return false;
 }
 
