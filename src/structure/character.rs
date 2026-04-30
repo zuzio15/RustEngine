@@ -7,6 +7,7 @@ pub struct Character {
     pub(crate) width: f32,
     pub(crate) height: f32,
     pub(crate) velocity: Vector2d,
+    pub(crate) speed: f32,    
     //jump_height: f32,
     //inventory: ?,
     //acceleration: Vector2d
@@ -15,7 +16,7 @@ pub struct Character {
 }
 
 impl Character {
-    pub fn new(character_id: i32, position:Vector2d, width: f32, height: f32, velocity: Vector2d, is_solid: bool) -> Character {
+    pub fn new(character_id: i32, position:Vector2d, width: f32, height: f32, velocity: Vector2d, speed: f32, is_solid: bool) -> Character {
         Character {
             character_id,
             position,
@@ -23,6 +24,7 @@ impl Character {
             height,
             is_solid,
             velocity,
+            speed,
         }
 
     }

@@ -1,4 +1,3 @@
-use std::f32::consts::TAU;
 use eframe::App;
 use eframe::egui;
 use eframe::egui::{vec2, Color32, Pos2, Rect, Sense, Stroke, Vec2};
@@ -93,11 +92,11 @@ impl MyUi {
             };
             for (_,block) in scene.blocks.iter(){
                 painter.rect_filled(Rect{ min: Pos2{x:rect.min.x+block.position.x,y:rect.min.y+block.position.y}, max: Pos2{x:rect.min.x+block.position.x+block.width,y:rect.min.y+block.position.y+block.height} }
-                                    , (2), (Color32::from_rgb(10,228,216)));
+                                    , (0), (Color32::from_rgb(10,228,216)));
 
             }
             painter.rect_filled(Rect{ min: Pos2{x:rect.min.x+scene.character.position.x,y:rect.min.y+scene.character.position.y}, max: Pos2{x:rect.min.x+scene.character.position.x+scene.character.width,y:rect.min.y+scene.character.position.y+scene.character.height} }
-                                , (2), (Color32::from_rgb(9,158,66)));
+                                , (0), (Color32::from_rgb(9,158,66)));
         });
         //input for game
         if self.is_playing{

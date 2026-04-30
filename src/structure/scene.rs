@@ -48,7 +48,7 @@ impl Scene {
         self.next_block_id+=1;
 
     }
-    //pozmieniac i pododawac spatail grid
+
     pub(crate) fn delete_block(&mut self, block_id: i32){
 
 
@@ -67,6 +67,9 @@ impl Scene {
 
 
     }
+
+
+    //pozmieniac i pododawac spatail grid
 
     pub(crate) fn add_item(&mut self, position:Vector2d, width: f32, height: f32, is_solid: bool, is_pickable: bool) {
         let item = Item::new(self.next_item_id,position,width,height,is_solid,is_pickable);
