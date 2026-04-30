@@ -1,5 +1,5 @@
 use std::io;
-use crate::engine::game::game_loop;
+use crate::engine::game::game_main;
 use crate::structure::Scene;
 use crate::systems::Vector2d;
 use crate::ui::ui_main;

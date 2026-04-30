@@ -1,5 +1,6 @@
 use crate::systems::Vector2d;
 
+#[derive(Clone)]
 pub struct Character {
     pub(crate) character_id: i32,
     pub(crate) position: Vector2d,

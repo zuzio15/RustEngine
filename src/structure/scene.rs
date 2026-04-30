@@ -2,6 +2,7 @@ use std::collections::HashMap;
 use crate::structure::{Block, Item, Character};
 use crate::systems::Vector2d;
 
+#[derive(Clone)]
 pub struct Scene {
     pub blocks: HashMap<i32,Block>,
     pub items: HashMap<i32,Item>,
