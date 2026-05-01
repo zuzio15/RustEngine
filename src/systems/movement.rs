@@ -9,15 +9,20 @@ pub fn move_character(scene: &mut Scene,direction: Vector2d){
 
     println!("probuje ruszyc postac");
     let (collision,time,_,_)=check_collision(scene);
-    if !collision{
-
-        scene.character.position=scene.character.position+scene.character.velocity;
+    let final_position = if !collision{
         println!("ruszylem postac");
+        scene.character.position+scene.character.velocity
+
     }
     else{
         println!("czas zderzenia: {}",&time);
-        scene.character.position=scene.character.position.lerp(&(scene.character.velocity+scene.character.position),time);
-            println!("byla kolizja ale ruszylem postac");
+        println!("byla kolizja ale ruszylem postac");
+        scene.character.position.lerp(&(scene.character.velocity+scene.character.position),time)
+
+    };
+    let first_positon=scene.character.position;
+    for i in  0..scene.frames {
+        scene.character.position= first_positon.lerp(&final_position,i as f32/scene.frames as f32);
     }
 }
 

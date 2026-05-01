@@ -19,8 +19,8 @@ pub fn check_collision(scene: &mut Scene) ->(bool,f32,Vector2d,i32){
 
     for x in min_x..=max_x {
         for y in min_y..=max_y {
-            if scene.spatial_grid.contains_key(&(x,y)){
-                broad_phase.extend(scene.spatial_grid.get(&(x,y)).unwrap());
+            if scene.spatial_block_grid.contains_key(&(x, y)){
+                broad_phase.extend(scene.spatial_block_grid.get(&(x, y)).unwrap());
             }
         }
     }

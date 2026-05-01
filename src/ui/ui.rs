@@ -21,6 +21,7 @@ struct MyUi {
     scene: Scene,
     runtime_scene: Option<Scene>,
     block_add_input: BlockAddInput,
+    item_add_input: ItemAddInput,
     is_playing: bool,
 
 }
@@ -30,28 +31,55 @@ struct BlockAddInput{
     y: String,
     width: String,
     height: String,
+    //solid: bool dodac z checkboxem
+}
+
+struct ItemAddInput {
+    x: String,
+    y: String,
+    width: String,
+    height: String,
 }
 
 impl MyUi {
     fn new(_cc: &eframe::CreationContext<'_>, scene:  Scene) -> Self {
-        MyUi{label: "Component list".to_string(), scene, runtime_scene: None, block_add_input: BlockAddInput{x:String::new(),y:String::new(),width:String::new(),height:String::new()},is_playing:false}
+        MyUi{label: "Component list".to_string(), scene, runtime_scene: None,
+            block_add_input: BlockAddInput{x:String::new(),y:String::new(),width:String::new(),height:String::new()},
+            item_add_input: ItemAddInput{x:String::new(),y:String::new(),width:String::new(),height:String::new()},
+
+            is_playing:false}
     }
 
     fn sidebar(&mut self, ui: &mut egui::Ui){
-        let mut to_delete=None;
+        let mut block_to_delete =None;
+        let mut item_to_delete= None;
         ui.vertical(|ui| {
             ui.add_enabled_ui(!self.is_playing, |ui|{
                 ui.label(&self.label);
+                //Listing blocks
+                ui.label("Blocks");
                 for (block_id,_) in self.scene.blocks.iter(){
                     ui.horizontal(|ui| {
                         ui.label(block_id.to_string());
                         if ui.button("delete").clicked(){
-                            to_delete = Some(*block_id);
+                            block_to_delete = Some(*block_id);
                         }
                     });
 
                 }
-                if let Some(id)=to_delete{engine::delete_block_parser(&mut self.scene, id);};
+                //Listing items
+                ui.label("Items");
+                for (item_id,_) in self.scene.items.iter(){
+                    ui.horizontal(|ui| {
+                        ui.label(item_id.to_string());
+                        if ui.button("delete").clicked(){
+                            item_to_delete = Some(*item_id);
+                        }
+                    });
+
+                }
+                if let Some(id) = item_to_delete{engine::delete_item_parser(&mut self.scene, id)}
+                if let Some(id)= block_to_delete {engine::delete_block_parser(&mut self.scene, id);};
 
                 ui.label("Add new block");
                 ui.text_edit_singleline(&mut self.block_add_input.x);
@@ -61,6 +89,17 @@ impl MyUi {
                 if ui.button("Add block").clicked(){
                     engine::add_block_parser(&mut self.scene,&self.block_add_input.x,&self.block_add_input.y,&self.block_add_input.width,&self.block_add_input.height);
                 }
+                
+                ui.label("Add new item");
+                ui.text_edit_singleline(&mut self.item_add_input.x);
+                ui.text_edit_singleline(&mut self.item_add_input.y);
+                ui.text_edit_singleline(&mut self.item_add_input.width);
+                ui.text_edit_singleline(&mut self.item_add_input.height);
+                if ui.button("Add item").clicked(){
+                    engine::add_item_parser(&mut self.scene,&self.item_add_input.x,&self.item_add_input.y,&self.item_add_input.width,&self.item_add_input.height);
+                }
+                
+                
             });
 
         });
@@ -90,9 +129,16 @@ impl MyUi {
             else{
                 &self.scene
             };
+            //blocks rendering
             for (_,block) in scene.blocks.iter(){
                 painter.rect_filled(Rect{ min: Pos2{x:rect.min.x+block.position.x,y:rect.min.y+block.position.y}, max: Pos2{x:rect.min.x+block.position.x+block.width,y:rect.min.y+block.position.y+block.height} }
                                     , (0), (Color32::from_rgb(10,228,216)));
+
+            }
+            //items rendering
+            for (_,item) in scene.items.iter(){
+                painter.rect_filled(Rect{ min: Pos2{x:rect.min.x+item.position.x,y:rect.min.y+item.position.y}, max: Pos2{x:rect.min.x+item.position.x+item.width,y:rect.min.y+item.position.y+item.height} }
+                                    , (0), (Color32::from_rgb(100,228,116)));
 
             }
             painter.rect_filled(Rect{ min: Pos2{x:rect.min.x+scene.character.position.x,y:rect.min.y+scene.character.position.y}, max: Pos2{x:rect.min.x+scene.character.position.x+scene.character.width,y:rect.min.y+scene.character.position.y+scene.character.height} }
