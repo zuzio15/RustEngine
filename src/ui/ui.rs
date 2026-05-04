@@ -1,8 +1,10 @@
+use std::collections::HashSet;
 use eframe::App;
 use eframe::egui;
 use eframe::egui::{vec2, Color32, Pos2, Rect, Sense, Stroke, Vec2};
 use eframe::Frame;
 use crate::engine;
+use crate::engine::game;
 use crate::structure::Scene;
 use crate::systems::{move_character, Vector2d};
 
@@ -146,24 +148,25 @@ impl MyUi {
         });
         //input for game
         if self.is_playing{
-            let mut direction = Vector2d::new(0.0,0.0);
+            let mut inputs=HashSet::new();  //zmienic na wszystkie streamem
             ui.input(|i|{
                 if i.key_down(egui::Key::A){
-                    direction.x -= 1.0;
+                    inputs.insert(egui::Key::A);
                 }
                 if i.key_down(egui::Key::S){
-                    direction.y += 1.0;
+                    inputs.insert(egui::Key::S);
+
                 }
                 if i.key_down(egui::Key::D){
-                    direction.x += 1.0;
+                    inputs.insert(egui::Key::D);
+
                 }
                 if i.key_down(egui::Key::W){
-                    direction.y -= 1.0;
+                    inputs.insert(egui::Key::W);
+
                 }
             });
-            if direction.x != 0f32 || direction.y != 0f32 {   // zmienic na equals
-                move_character( self.runtime_scene.as_mut().unwrap(),direction);
-            }
+            game::collect_input(self.runtime_scene.as_mut().unwrap(),inputs);
 
         }
 

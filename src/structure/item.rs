@@ -7,7 +7,7 @@ pub struct Item{
     pub(crate) width: f32,
     pub(crate) height: f32,
     pub(crate) is_solid: bool,
-    is_pickable: bool,
+    pub(crate) is_pickable: bool,
 }
 
 impl Item{

@@ -1,3 +1,5 @@
+use std::collections::HashSet;
+use crate::structure::Item;
 use crate::systems::Vector2d;
 
 #[derive(Clone)]
@@ -9,14 +11,14 @@ pub struct Character {
     pub(crate) velocity: Vector2d,
     pub(crate) speed: f32,    
     //jump_height: f32,
-    //inventory: ?,
+    pub inventory: HashSet<Item>,
     //acceleration: Vector2d
      is_solid: bool,
 
 }
 
 impl Character {
-    pub fn new(character_id: i32, position:Vector2d, width: f32, height: f32, velocity: Vector2d, speed: f32, is_solid: bool) -> Character {
+    pub fn new(character_id: i32, position:Vector2d, width: f32, height: f32, velocity: Vector2d, speed: f32,inventory: HashSet<Item>, is_solid: bool) -> Character {
         Character {
             character_id,
             position,
@@ -25,6 +27,7 @@ impl Character {
             is_solid,
             velocity,
             speed,
+            inventory,
         }
 
     }

@@ -9,8 +9,9 @@ pub struct Scene {
     pub character: Character,
     pub next_block_id:i32,
     pub next_item_id: i32,
-    pub spatial_block_grid: HashMap<(i32, i32),Vec<i32>>,  //tylko bloki solid?  //1 hasjmap na wszystko solid, 2 na interktowalne rzeczy???
+    pub spatial_block_grid: HashMap<(i32, i32),Vec<i32>>,  //tylko bloki solid?  //1 hasjmap na wszystko solid, 2 na interktowalne rzeczy??? -tak
     pub spatial_item_grid: HashMap<(i32, i32),Vec<i32>>,
+    pub spatial_pickable_item_grid:  HashMap<(i32, i32),Vec<i32>>,
     pub(crate) cell_size: i32,
     pub(crate) frames: i32
 }
@@ -27,6 +28,7 @@ impl Scene {
             next_item_id:0,
             spatial_block_grid: HashMap::new(),
             spatial_item_grid: HashMap::new(),
+            spatial_pickable_item_grid: HashMap::new(),
             cell_size:10, // nie hardkodowac!!!!!!!!!!!!!!!!!!!!!!!!!!!!
             frames: 60   //tego tez nie !!!
         }
@@ -61,15 +63,19 @@ impl Scene {
         let max_x= ((block.position.x+block.width)/self.cell_size as f32).floor() as i32;
         let min_y= (block.position.y/self.cell_size as f32).floor() as i32;
         let max_y= ((block.position.y+block.height)/self.cell_size as f32).floor() as i32;
-        self.blocks.remove(&block_id);
-        for i in min_x ..=max_x {
-            for j in  min_y ..=max_y {
-                self.spatial_block_grid.get_mut(&(i, j)).unwrap().retain(|&x| x != block_id);
+        
+        if block.is_solid==true{
+            for i in min_x ..=max_x {
+                for j in  min_y ..=max_y {
+                    self.spatial_block_grid.get_mut(&(i, j)).unwrap().retain(|&x| x != block_id);
 
-            }
+                }
+            } 
         }
+        
+        
 
-
+        self.blocks.remove(&block_id);
     }
 
 
@@ -90,6 +96,15 @@ impl Scene {
                 }
             }
         }
+        if is_pickable==true{
+            for i in min_x ..=max_x {
+                for j in  min_y ..=max_y {
+                    self.spatial_pickable_item_grid.entry( (i, j) ).or_insert_with(Vec::new)
+                        .push(self.next_item_id);
+
+                }
+            }
+        }
 
         self.next_item_id+=1;
     }
@@ -101,14 +116,29 @@ impl Scene {
         let max_x= ((item.position.x+item.width)/self.cell_size as f32).floor() as i32;
         let min_y= (item.position.y/self.cell_size as f32).floor() as i32;
         let max_y= ((item.position.y+item.height)/self.cell_size as f32).floor() as i32;
-        self.items.remove(&item_id);
-        for i in min_x ..=max_x {
-            for j in  min_y ..=max_y {
-                self.spatial_item_grid.get_mut(&(i, j)).unwrap().retain(|&x| x != item_id);
+        if item.is_solid==true{
+            for i in min_x ..=max_x {
+                for j in  min_y ..=max_y {
+                    self.spatial_item_grid.get_mut(&(i, j)).unwrap().retain(|&x| x != item_id);
 
+                }
             }
         }
+        if item.is_pickable==true{
+            for i in min_x ..=max_x {
+                for j in  min_y ..=max_y {
+                    self.spatial_pickable_item_grid.get_mut(&(i, j)).unwrap().retain(|&x| x != item_id);
 
+                }
+            }
+        }
+        
+        self.items.remove(&item_id);
     }
+    
+    pub(crate) fn pickup_item(&mut self, item_id:i32 ){
+       // self.character.inventory.insert(*self.items.get(&item_id).unwrap()); // czy postac powinna trzymac itemki czy scena a postac referencje?
+    }
+    
 
 }
