@@ -140,7 +140,7 @@ impl MyUi {
             //items rendering
             for (_,item) in scene.items.iter(){
                 painter.rect_filled(Rect{ min: Pos2{x:rect.min.x+item.position.x,y:rect.min.y+item.position.y}, max: Pos2{x:rect.min.x+item.position.x+item.width,y:rect.min.y+item.position.y+item.height} }
-                                    , (0), (Color32::from_rgb(100,228,116)));
+                                    , (0), (Color32::from_rgb(230,218,94)));
 
             }
             painter.rect_filled(Rect{ min: Pos2{x:rect.min.x+scene.character.position.x,y:rect.min.y+scene.character.position.y}, max: Pos2{x:rect.min.x+scene.character.position.x+scene.character.width,y:rect.min.y+scene.character.position.y+scene.character.height} }

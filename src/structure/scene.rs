@@ -30,7 +30,7 @@ impl Scene {
             spatial_item_grid: HashMap::new(),
             spatial_pickable_item_grid: HashMap::new(),
             cell_size:10, // nie hardkodowac!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-            frames: 60   //tego tez nie !!!
+            frames: 2   //tego tez nie !!!
         }
     }
     pub(crate) fn add_block(&mut self,position:Vector2d, width: f32, height: f32, is_solid: bool ) {
@@ -135,9 +135,12 @@ impl Scene {
         
         self.items.remove(&item_id);
     }
-    
+
     pub(crate) fn pickup_item(&mut self, item_id:i32 ){
-       // self.character.inventory.insert(*self.items.get(&item_id).unwrap()); // czy postac powinna trzymac itemki czy scena a postac referencje?
+        let item=self.items.get(&item_id).unwrap().to_owned();
+        self.character.inventory.insert(item);
+        self.delete_item(item_id);
+
     }
     
 

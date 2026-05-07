@@ -1,6 +1,9 @@
+use std::hash::{Hash, Hasher};
 use crate::systems::Vector2d;
 
 #[derive(Clone)]
+
+
 pub struct Item{
     pub item_id: i32,
     pub position: Vector2d,
@@ -21,5 +24,18 @@ impl Item{
             is_pickable,
         }
 
+    }
+}
+
+impl Eq for Item{}
+impl PartialEq for Item{
+    fn eq(&self, other: &Self) -> bool {
+        self.item_id == other.item_id
+    }
+}
+
+impl Hash for Item {
+    fn hash<H: Hasher>(&self, state: &mut H) {
+        self.item_id.hash(state);
     }
 }

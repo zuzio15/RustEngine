@@ -2,7 +2,7 @@ use std::collections::HashSet;
 use std::io;
 use eframe::egui;
 use crate::structure::Scene;
-use crate::systems::{move_character, Vector2d};
+use crate::systems::{check_pickable_item_collision, move_character, Vector2d};
 
 pub fn game_main(scene: &mut Scene){
     //potem przez to bedzie przechodzil caly input 
@@ -23,6 +23,7 @@ pub fn collect_input(scene: &mut Scene,inputs:HashSet<egui::Key>){
     }
     if direction.x !=0f32 || direction.y!=0f32{//zamienic na equals!!!!!!!!!
         move_character(scene,direction);
+        
     }
 
 }

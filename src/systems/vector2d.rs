@@ -8,6 +8,7 @@ use std::ops::Div;
 
 //DODAC EQUALS
 #[derive(Debug, Clone, Copy)]
+#[derive(PartialEq)]
 pub struct Vector2d {
     pub x: f32,
     pub y: f32,
