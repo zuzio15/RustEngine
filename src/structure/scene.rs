@@ -13,7 +13,8 @@ pub struct Scene {
     pub spatial_item_grid: HashMap<(i32, i32),Vec<i32>>,
     pub spatial_pickable_item_grid:  HashMap<(i32, i32),Vec<i32>>,
     pub(crate) cell_size: i32,
-    pub(crate) frames: i32
+    pub(crate) frames: i32,
+    pub(crate) time:f32,
 }
 
 
@@ -30,7 +31,8 @@ impl Scene {
             spatial_item_grid: HashMap::new(),
             spatial_pickable_item_grid: HashMap::new(),
             cell_size:10, // nie hardkodowac!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-            frames: 2   //tego tez nie !!!
+            frames: 10,   //tego tez nie !!!
+            time: 0f32,
         }
     }
     pub(crate) fn add_block(&mut self,position:Vector2d, width: f32, height: f32, is_solid: bool ) {

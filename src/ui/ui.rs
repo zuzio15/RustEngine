@@ -5,6 +5,7 @@ use eframe::egui::{vec2, Color32, Pos2, Rect, Sense, Stroke, Vec2};
 use eframe::Frame;
 use crate::engine;
 use crate::engine::game;
+use crate::engine::game::update_character;
 use crate::structure::Scene;
 use crate::systems::{move_character, Vector2d};
 
@@ -167,7 +168,8 @@ impl MyUi {
                 }
             });
             game::collect_input(self.runtime_scene.as_mut().unwrap(),inputs);
-
+            self.runtime_scene.as_mut().unwrap().time+=1f32/self.scene.frames as f32; //zeby sie updatowalo co sekunde -> bedzie widac klatki w ruchu?
+            update_character(self.runtime_scene.as_mut().unwrap());
         }
 
 

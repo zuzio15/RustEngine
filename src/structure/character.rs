@@ -14,6 +14,8 @@ pub struct Character {
     pub inventory: HashSet<Item>,
     //acceleration: Vector2d
      is_solid: bool,
+    pub is_moving: bool,
+    pub final_movement_position: Option<Vector2d>, //tymczasowe , usunąc potem
 
 }
 
@@ -28,6 +30,8 @@ impl Character {
             velocity,
             speed,
             inventory,
+            is_moving:false,
+            final_movement_position: None,
         }
 
     }

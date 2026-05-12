@@ -22,9 +22,15 @@ pub fn collect_input(scene: &mut Scene,inputs:HashSet<egui::Key>){
         }
     }
     if direction.x !=0f32 || direction.y!=0f32{//zamienic na equals!!!!!!!!!
-        move_character(scene,direction);
-        
+        scene.character.velocity=direction*scene.character.speed;
+
     }
+
+}
+
+pub fn update_character(scene:&mut Scene){
+    //dodac sprawdzanie czy on sie ma wgl ruszac
+    move_character(scene);
 
 }
 
