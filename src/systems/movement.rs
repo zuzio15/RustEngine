@@ -7,10 +7,11 @@ use crate::systems::{check_pickable_item_collision, Vector2d};
 //velocity = velocity - normal * dot(velocity, normal)
 pub fn move_character(scene: &mut Scene){
     if scene.character.is_moving{
-        scene.character.position=scene.character.position+scene.character.velocity  //jak sie rusza to juz kolizja sprawdzona wiec idze do przodu
+        scene.character.position=scene.character.position+(scene.character.velocity/scene.frames as f32);  //jak sie rusza to juz kolizja sprawdzona wiec idze do przodu
     }
     else{ //jak sie nie rusza to najpierw sprawdz kolizje
         let (collision,time,_,_)=check_collision(scene);
+        println!("sprawdzilem kolizje");
         let final_position = if !collision{
             scene.character.position+scene.character.velocity
 
@@ -18,10 +19,12 @@ pub fn move_character(scene: &mut Scene){
         else{
             println!("czas zderzenia: {}",&time);
             println!("byla kolizja ale ruszylem postac");
+            //nie dziala bo nie wejdzie na final position bo bedzie chcial przeskoczyc !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
             scene.character.position.lerp(&(scene.character.velocity+scene.character.position),time)
 
         };
-
+        scene.character.final_movement_position=Some(final_position) ;
+        println!("KONCOWA POZYCJA: {:?}",final_position);
         let (hit_items,items) =check_pickable_item_collision(scene,final_position);
 
         if hit_items{
@@ -30,22 +33,21 @@ pub fn move_character(scene: &mut Scene){
                 println!("pdnioslem itemek");
             }
         }
+        scene.character.is_moving=true;
 
     }
 
     
 
-    //let first_positon=scene.character.position;
 
     //jak skonczy ruch to koniec predkosci
     if scene.character.final_movement_position != None{
         if scene.character.position==scene.character.final_movement_position.unwrap(){
+            println!("ustawiam predkosc na 0");
             scene.character.velocity=Vector2d::new(0f32,0f32);
             scene.character.final_movement_position = None;
         } 
     }
-    
-    //scene.character.position=final_position;
 
 }
 
