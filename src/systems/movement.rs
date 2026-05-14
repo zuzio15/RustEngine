@@ -3,6 +3,8 @@ use crate::structure::Scene;
 use crate::systems::collision::check_collision;
 use crate::systems::{check_pickable_item_collision, Vector2d};
 
+
+//velocity = velocity - normal * dot(velocity, normal)
 pub fn move_character(scene: &mut Scene){
     if scene.character.is_moving{
         scene.character.position=scene.character.position+scene.character.velocity  //jak sie rusza to juz kolizja sprawdzona wiec idze do przodu

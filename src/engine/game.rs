@@ -30,6 +30,8 @@ pub fn collect_input(scene: &mut Scene,inputs:HashSet<egui::Key>){
 
 pub fn update_character(scene:&mut Scene){
     //dodac sprawdzanie czy on sie ma wgl ruszac
+    println!("odpalam update character");
+    println!("test");
     move_character(scene);
 
 }

@@ -1,4 +1,5 @@
 use std::collections::HashSet;
+use std::time::Duration;
 use eframe::App;
 use eframe::egui;
 use eframe::egui::{vec2, Color32, Pos2, Rect, Sense, Stroke, Vec2};
@@ -169,6 +170,7 @@ impl MyUi {
             });
             game::collect_input(self.runtime_scene.as_mut().unwrap(),inputs);
             self.runtime_scene.as_mut().unwrap().time+=1f32/self.scene.frames as f32; //zeby sie updatowalo co sekunde -> bedzie widac klatki w ruchu?
+            println!("czas sceny: {}",self.runtime_scene.as_ref().unwrap().time);
             update_character(self.runtime_scene.as_mut().unwrap());
         }
 
@@ -180,6 +182,8 @@ impl MyUi {
 
 impl App for MyUi {
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
+
+
         egui::CentralPanel::default().frame(egui::Frame::none().fill(Color32::from_rgb(232,228,216)))
             .show_inside(ui, |ui| {
                 let total_width = ui.available_width();
