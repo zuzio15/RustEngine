@@ -16,6 +16,7 @@ pub struct Character {
      is_solid: bool,
     pub is_moving: bool,
     pub final_movement_position: Option<Vector2d>, //tymczasowe , usunąc potem
+    pub movement_counter: i32,
 
 }
 
@@ -32,6 +33,7 @@ impl Character {
             inventory,
             is_moving:false,
             final_movement_position: None,
+            movement_counter: 0,
         }
 
     }

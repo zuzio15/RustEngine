@@ -15,6 +15,7 @@ pub struct Scene {
     pub(crate) cell_size: i32,
     pub(crate) frames: i32,
     pub(crate) time:f32,
+    pub(crate) gravity:f32,
 }
 
 
@@ -33,6 +34,7 @@ impl Scene {
             cell_size:10, // nie hardkodowac!!!!!!!!!!!!!!!!!!!!!!!!!!!!
             frames: 10,   //tego tez nie !!!
             time: 0f32,
+            gravity: 150f32, //tego tez nie
         }
     }
     pub(crate) fn add_block(&mut self,position:Vector2d, width: f32, height: f32, is_solid: bool ) {

@@ -36,28 +36,36 @@ pub fn check_collision(scene: &mut Scene) ->(bool,f32,Vector2d,i32){
     for block_id in broad_phase.iter() {
         let block= scene.blocks.get(block_id).unwrap();
         let block_center=  Vector2d::new(block.position.x+block.width/2.0,block.position.y+block.height/2.0);
-        println!("block_center: {:?}", block_center);
+        //println!("block_center: {:?}", block_center);
 
-        let overlap_x = (block_center.x - character_center.x).abs() <= block.width/2.0 + scene.character.width/2.0;
-        let overlap_y = (block_center.y - character_center.y).abs() <= block.height/2.0 + scene.character.height/2.0;
+        let overlap_x = (block_center.x - character_center.x).abs() < block.width/2.0 + scene.character.width/2.0;
+        let overlap_y = (block_center.y - character_center.y).abs() < block.height/2.0 + scene.character.height/2.0;
 
-        let t_x_1=if scene.character.velocity.x!=0f32 { ((block_center.x-block.width/2.0 -scene.character.width/2.0)-character_center.x)/scene.character.velocity.x } else { if overlap_x { f32::NEG_INFINITY } else { f32::INFINITY } };
-        let t_x_2=if scene.character.velocity.x!=0f32 { ((block_center.x+block.width/2.0 + scene.character.width / 2.0) - character_center.x) / scene.character.velocity.x } else { if overlap_x { f32::INFINITY } else { f32::NEG_INFINITY } };
-        let t_y_1=if scene.character.velocity.y!=0f32 { ((block_center.y - block.height/2.0 - scene.character.height / 2.0) - character_center.y) / scene.character.velocity.y } else { if overlap_y { f32::NEG_INFINITY } else { f32::INFINITY } };
-        let t_y_2=if scene.character.velocity.y!=0f32 { ((block_center.y + block.height/2.0 + scene.character.height / 2.0) - character_center.y) / scene.character.velocity.y } else { if overlap_y { f32::INFINITY } else { f32::NEG_INFINITY } };
-        println!("t_x_1:{}",t_x_1);
-        println!("t_x_2:{}",t_x_2);
-        println!("t_y_1:{}",t_y_1);
-        println!("t_y_2:{}",t_y_2);
-        let t_enter=(t_x_1.min(t_x_2)).max(t_y_1.min(t_y_2));
-        let t_exit=(t_x_1.max(t_x_2)).min(t_y_1.max(t_y_2));
-        println!("t_enter: {}, t_exit: {}", t_enter, t_exit);
+        let (t_x_min, t_x_max) = if scene.character.velocity.x != 0f32 {
+            let t1 = ((block_center.x - block.width / 2.0 - scene.character.width / 2.0) - character_center.x) / scene.character.velocity.x;
+            let t2 = ((block_center.x + block.width / 2.0 + scene.character.width / 2.0) - character_center.x) / scene.character.velocity.x;
+            (t1.min(t2), t1.max(t2))
+        } else {
+            if overlap_x { (f32::NEG_INFINITY, f32::INFINITY) } else { (f32::INFINITY, f32::NEG_INFINITY) }
+        };
 
-        if t_enter<t_exit &&  0f32 <= t_enter && t_enter <= 1f32 && t_exit>=0f32  {
-            if t_enter<t_enter_min {
-                t_enter_min=t_enter;
-                hit_block_id=*block_id;
-                hit_x= t_x_1.min(t_x_2)>t_y_1.min(t_y_2);
+        let (t_y_min, t_y_max) = if scene.character.velocity.y != 0f32 {
+            let t1 = ((block_center.y - block.height / 2.0 - scene.character.height / 2.0) - character_center.y) / scene.character.velocity.y;
+            let t2 = ((block_center.y + block.height / 2.0 + scene.character.height / 2.0) - character_center.y) / scene.character.velocity.y;
+            (t1.min(t2), t1.max(t2))
+        } else {
+            if overlap_y { (f32::NEG_INFINITY, f32::INFINITY) } else { (f32::INFINITY, f32::NEG_INFINITY) }
+        };
+
+        let t_enter = t_x_min.max(t_y_min);
+        let t_exit = t_x_max.min(t_y_max);
+
+        // Sprawdzanie warunku kolizji
+        if t_enter < t_exit && t_enter >= 0f32 && t_enter <= 1f32 && t_exit >= 0f32 {
+            if t_enter < t_enter_min {
+                t_enter_min = t_enter;
+                hit_block_id = *block_id;
+                hit_x = t_x_min > t_y_min;
             }
         }
 

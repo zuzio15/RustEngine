@@ -9,6 +9,9 @@ pub fn game_main(scene: &mut Scene){
 }
 
 pub fn collect_input(scene: &mut Scene,inputs:HashSet<egui::Key>){
+
+    //if scene.character.is_moving { return; } //questionable?
+
     let mut direction = Vector2d::new(0.0,0.0);
 
     for input in inputs{
@@ -21,22 +24,22 @@ pub fn collect_input(scene: &mut Scene,inputs:HashSet<egui::Key>){
 
         }
     }
-    if direction.x !=0f32 || direction.y!=0f32{//zamienic na equals!!!!!!!!!
-        scene.character.velocity=direction*scene.character.speed;
-        println!("ustawiam predkosc");
-        scene.character.is_moving=false;
-
+    scene.character.velocity.x = direction.x * scene.character.speed;
+    if direction.x != 0.0 {
+        scene.character.movement_counter = 0;
+    }
+    if direction.y != 0.0 {
+        scene.character.velocity.y = direction.y * scene.character.speed;
     }
 
 }
 
 pub fn update_character(scene:&mut Scene){
-    if scene.character.velocity.x !=0f32 || scene.character.velocity.y !=0f32{
-        move_character(scene);
-        println!("odpalam move character");
-        println!("test");
-    }
-    println!("odpalam update character");
+
+    move_character(scene);
+    println!("odpalam move character");
+    println!("test");
+    
 }
 
 

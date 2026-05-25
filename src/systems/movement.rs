@@ -6,25 +6,62 @@ use crate::systems::{check_pickable_item_collision, Vector2d};
 
 //velocity = velocity - normal * dot(velocity, normal)
 pub fn move_character(scene: &mut Scene){
-    if scene.character.is_moving{
-        scene.character.position=scene.character.position+(scene.character.velocity/scene.frames as f32);  //jak sie rusza to juz kolizja sprawdzona wiec idze do przodu
-    }
-    else{ //jak sie nie rusza to najpierw sprawdz kolizje
-        let (collision,time,_,_)=check_collision(scene);
-        println!("sprawdzilem kolizje");
-        let final_position = if !collision{
-            scene.character.position+scene.character.velocity
+        //let temp = scene.character.velocity;
+        scene.character.velocity=scene.character.velocity/scene.frames as f32;
+        println!("prędkość:{:?}",scene.character.velocity);
 
+    let original_vel = scene.character.velocity;
+    scene.character.velocity =Vector2d::new(0.0, 0.1f32);
+
+        let (_,_,norm,_)=check_collision(scene);
+
+    scene.character.velocity= original_vel;
+
+
+        if norm != Vector2d::new(0f32,1f32){
+            println!("DODAJE GRAWITACJE");
+            scene.character.velocity= scene.character.velocity+Vector2d::new(0.0, scene.gravity/scene.frames as f32);
         }
         else{
-            println!("czas zderzenia: {}",&time);
-            println!("byla kolizja ale ruszylem postac");
-            //nie dziala bo nie wejdzie na final position bo bedzie chcial przeskoczyc !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+            println!("USUWAM GRAWITACJE");
+            scene.character.velocity.y=0f32;
+        }
+        let (collision,time,norm,_)=check_collision(scene);
+
+        if !collision{
+            if scene.character.movement_counter!=scene.frames{
+                scene.character.position.x=scene.character.position.x+(scene.character.velocity.x);
+                scene.character.movement_counter+=1;
+            }
+            scene.character.position.y=scene.character.position.y+(scene.character.velocity.y);
+        }
+        else {
+            if norm.x ==0f32{
+                scene.character.position.x=scene.character.position.x+(scene.character.velocity.x);
+            }
+            else{
+                scene.character.position.x=scene.character.position.x+(scene.character.velocity.x)*time;
+            }
+            if norm.y == 0f32 {
+                scene.character.position.y = scene.character.position.y + (scene.character.velocity.y);
+            }
+            else {
+                scene.character.position.y = scene.character.position.y + (scene.character.velocity.y) * time;
+            }
+        }
+
+        println!("sprawdzilem kolizje");
+        println!("czas zderzenia: {}",&time);
+        let final_position = if !collision{
+            scene.character.position+scene.character.velocity
+        }
+        else{
             scene.character.position.lerp(&(scene.character.velocity+scene.character.position),time)
 
         };
         scene.character.final_movement_position=Some(final_position) ;
-        println!("KONCOWA POZYCJA: {:?}",final_position);
+
+        scene.character.velocity=scene.character.velocity*scene.frames as f32;
         let (hit_items,items) =check_pickable_item_collision(scene,final_position);
 
         if hit_items{
@@ -33,21 +70,6 @@ pub fn move_character(scene: &mut Scene){
                 println!("pdnioslem itemek");
             }
         }
-        scene.character.is_moving=true;
-
-    }
-
-    
-
-
-    //jak skonczy ruch to koniec predkosci
-    if scene.character.final_movement_position != None{
-        if scene.character.position==scene.character.final_movement_position.unwrap(){
-            println!("ustawiam predkosc na 0");
-            scene.character.velocity=Vector2d::new(0f32,0f32);
-            scene.character.final_movement_position = None;
-        } 
-    }
 
 }
 
