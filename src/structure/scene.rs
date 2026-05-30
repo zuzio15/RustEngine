@@ -32,7 +32,7 @@ impl Scene {
             spatial_item_grid: HashMap::new(),
             spatial_pickable_item_grid: HashMap::new(),
             cell_size:10, // nie hardkodowac!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-            frames: 10,   //tego tez nie !!!
+            frames: 30,   //tego tez nie !!!
             time: 0f32,
             gravity: 150f32, //tego tez nie
         }

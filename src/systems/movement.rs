@@ -23,8 +23,12 @@ pub fn move_character(scene: &mut Scene){
             scene.character.velocity= scene.character.velocity+Vector2d::new(0.0, scene.gravity/scene.frames as f32);
         }
         else{
-            println!("USUWAM GRAWITACJE");
-            scene.character.velocity.y=0f32;
+            
+            if scene.character.velocity.y>0f32{
+                println!("USUWAM GRAWITACJE");
+                scene.character.velocity.y=0f32;
+            }
+
         }
         let (collision,time,norm,_)=check_collision(scene);
 

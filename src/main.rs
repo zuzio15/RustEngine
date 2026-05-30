@@ -23,7 +23,7 @@ fn main() {
     scene.add_block(Vector2d::new(1f32,1f32),10f32,900f32,true);
 
 
-    scene.add_block(Vector2d::new(200f32,300f32),300f32,10f32,true);
+    scene.add_block(Vector2d::new(10f32,300f32),300f32,10f32,true);
 
 
     /*

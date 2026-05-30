@@ -19,7 +19,7 @@ pub fn collect_input(scene: &mut Scene,inputs:HashSet<egui::Key>){
             egui::Key::A => { direction.x=direction.x-1f32;  },
             egui::Key::S => {direction.y=direction.y+1f32; },
             egui::Key::D => {direction.x=direction.x+1f32; },
-            egui::Key::W => {direction.y=direction.y-1f32; },
+            egui::Key::W => {direction.y=direction.y-10f32; }, //na raziw ustawiam żeby bylo widac skok
             _=>{},
 
         }
@@ -37,6 +37,7 @@ pub fn collect_input(scene: &mut Scene,inputs:HashSet<egui::Key>){
 pub fn update_character(scene:&mut Scene){
 
     move_character(scene);
+    //wywołać can interact ale tylko jak coś się wydarzyło?
     println!("odpalam move character");
     println!("test");
     

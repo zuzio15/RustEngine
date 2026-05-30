@@ -31,8 +31,10 @@ pub fn check_collision(scene: &mut Scene) ->(bool,f32,Vector2d,i32){
     let character_center= Vector2d::new(scene.character.position.x+scene.character.width/2.0,scene.character.position.y+scene.character.height/2.0);
 
     let mut t_enter_min=1f32;
-    let mut hit_x = false;
+    //let mut hit_x = false;
     let mut hit_block_id=-1;
+    let mut final_t_x = 0f32;
+    let mut final_t_y = 0f32;
     for block_id in broad_phase.iter() {
         let block= scene.blocks.get(block_id).unwrap();
         let block_center=  Vector2d::new(block.position.x+block.width/2.0,block.position.y+block.height/2.0);
@@ -65,13 +67,23 @@ pub fn check_collision(scene: &mut Scene) ->(bool,f32,Vector2d,i32){
             if t_enter < t_enter_min {
                 t_enter_min = t_enter;
                 hit_block_id = *block_id;
-                hit_x = t_x_min > t_y_min;
+                final_t_x = t_x_min;
+                final_t_y = t_y_min;
             }
         }
 
     }
     if t_enter_min<1f32{
-        let norm= if hit_x{Vector2d::new(scene.character.velocity.x.signum(),0f32)} else {Vector2d::new(0f32,scene.character.velocity.y.signum())};
+        let mut norm = Vector2d::new(0f32, 0f32);
+        let epsilon = 0.00001f32;
+
+        if (t_enter_min - final_t_x).abs() < epsilon {
+            norm.x = scene.character.velocity.x.signum();
+        }
+        if (t_enter_min - final_t_y).abs() < epsilon {
+            norm.y = scene.character.velocity.y.signum();
+        }
+
         return(true, t_enter_min, norm, hit_block_id); // czy tu dac - przy norm?
     }
 
