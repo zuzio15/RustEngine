@@ -5,9 +5,11 @@ mod ui;
 mod systems;
 
 use std::collections::HashSet;
+use eframe::egui::Key;
 use crate::structure::Scene;
 use crate::structure::Character;
-use crate::systems::{check_collision, Vector2d};
+use crate::systems::{check_collision, EditData, Interaction, InteractionTrigger, InteractionType, Vector2d};
+use crate::systems::InteractionType::{Delete, Edit};
 use crate::ui::ui_main;
 
 fn main() {
@@ -24,6 +26,15 @@ fn main() {
 
 
     scene.add_block(Vector2d::new(10f32,300f32),300f32,10f32,true);
+
+    scene.add_item(Vector2d::new(200f32,200f32),30f32,30f32,true,true);
+    scene.add_item(Vector2d::new(300f32,300f32),30f32,30f32,true,false);
+
+    scene.character.interactions.push(Interaction::new(Delete,Vec::from([InteractionTrigger::ItemPickUp(0)]),1));
+
+    scene.character.interactions.push(Interaction::new(Edit(1,EditData{position:None,width:Some(50f32),height: Some(50f32),is_solid:None,is_pickable:None})
+                                                       ,Vec::from([InteractionTrigger::Keyboard(Key::E)]),1));
+
 
 
     /*

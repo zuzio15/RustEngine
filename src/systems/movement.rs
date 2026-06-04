@@ -1,3 +1,4 @@
+use std::collections::HashSet;
 use crate::structure::Scene;
 
 use crate::systems::collision::check_collision;
@@ -5,7 +6,7 @@ use crate::systems::{check_pickable_item_collision, Vector2d};
 
 
 //velocity = velocity - normal * dot(velocity, normal)
-pub fn move_character(scene: &mut Scene){
+pub fn move_character(scene: &mut Scene) ->(bool,HashSet<i32>){
         //let temp = scene.character.velocity;
         scene.character.velocity=scene.character.velocity/scene.frames as f32;
         println!("prędkość:{:?}",scene.character.velocity);
@@ -56,7 +57,8 @@ pub fn move_character(scene: &mut Scene){
 
         println!("sprawdzilem kolizje");
         println!("czas zderzenia: {}",&time);
-        let final_position = if !collision{
+
+        /*let final_position = if !collision{
             scene.character.position+scene.character.velocity
         }
         else{
@@ -64,16 +66,20 @@ pub fn move_character(scene: &mut Scene){
 
         };
         scene.character.final_movement_position=Some(final_position) ;
+        */
 
+    let (hit_items,items) =check_pickable_item_collision(scene);
         scene.character.velocity=scene.character.velocity*scene.frames as f32;
-        let (hit_items,items) =check_pickable_item_collision(scene,final_position);
+
 
         if hit_items{
-            for item in items{
+            for item in &items{
                 scene.pickup_item(item);
-                println!("pdnioslem itemek");
+                println!("pdnioslem itemek!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!");
             }
         }
+    
+        (hit_items,items)
 
 }
 

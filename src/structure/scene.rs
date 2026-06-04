@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 use crate::structure::{Block, Item, Character};
-use crate::systems::Vector2d;
+use crate::systems::{EditData, Vector2d};
 
 #[derive(Clone)]
 pub struct Scene {
@@ -37,6 +37,29 @@ impl Scene {
             gravity: 150f32, //tego tez nie
         }
     }
+
+    pub fn get_item(&self, item_id:i32) -> &Item {
+        &self.items[&item_id]
+    }
+
+    pub fn edit_item(&mut self, item_id:i32, data: EditData) {  //Trzeba zmienic spatial grid przy zmianie rozmiaru/pozycji
+        if data.position !=None{
+            self.items.get_mut(&item_id).unwrap().position=data.position.unwrap();
+        }
+        if data.height !=None{
+            self.items.get_mut(&item_id).unwrap().height=data.height.unwrap();
+        }
+        if data.width !=None{
+            self.items.get_mut(&item_id).unwrap().width=data.width.unwrap();
+        }
+        if data.is_solid !=None{
+            self.items.get_mut(&item_id).unwrap().is_solid=data.is_solid.unwrap();
+        }
+        if data.is_pickable !=None{
+            self.items.get_mut(&item_id).unwrap().is_pickable=data.is_pickable.unwrap();
+        }
+    }
+
     pub(crate) fn add_block(&mut self,position:Vector2d, width: f32, height: f32, is_solid: bool ) {
         let block =Block::new(self.next_block_id,position,width,height,is_solid);
         self.blocks.insert(block.block_id, block);
@@ -140,10 +163,10 @@ impl Scene {
         self.items.remove(&item_id);
     }
 
-    pub(crate) fn pickup_item(&mut self, item_id:i32 ){
+    pub(crate) fn pickup_item(&mut self, item_id:&i32 ){
         let item=self.items.get(&item_id).unwrap().to_owned();
         self.character.inventory.insert(item);
-        self.delete_item(item_id);
+        self.delete_item(*item_id);
 
     }
     

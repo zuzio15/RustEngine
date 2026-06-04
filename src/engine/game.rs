@@ -1,14 +1,15 @@
 use std::collections::HashSet;
 use std::io;
 use eframe::egui;
+use eframe::egui::Key;
 use crate::structure::Scene;
-use crate::systems::{check_pickable_item_collision, move_character, Vector2d};
+use crate::systems::{check_pickable_item_collision, move_character, Vector2d,Interaction};
 
 pub fn game_main(scene: &mut Scene){
     //potem przez to bedzie przechodzil caly input 
 }
 
-pub fn collect_input(scene: &mut Scene,inputs:HashSet<egui::Key>){
+pub fn collect_input(scene: &mut Scene,inputs:&HashSet<Key>){
 
     //if scene.character.is_moving { return; } //questionable?
 
@@ -34,11 +35,20 @@ pub fn collect_input(scene: &mut Scene,inputs:HashSet<egui::Key>){
 
 }
 
-pub fn update_character(scene:&mut Scene){
+pub fn update_character(scene:&mut Scene,keys: &HashSet<Key>){
 
-    move_character(scene);
-    //wywołać can interact ale tylko jak coś się wydarzyło?
-    println!("odpalam move character");
+    let (hit_item,items)=move_character(scene);
+    let mut checked_interactions =Vec::<Interaction>::new();
+    for interaction in scene.character.interactions.iter(){
+        if Interaction::can_interact(interaction,scene,hit_item,&items,keys) {
+            checked_interactions.push(interaction.clone());
+        }
+    }
+    for interaction in checked_interactions{
+        println!("ROBIE INTERAKCJE");
+        Interaction::execute_interaction(&interaction,scene);
+    }
+    //println!("odpalam move character");
     println!("test");
     
 }

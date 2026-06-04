@@ -153,24 +153,12 @@ impl MyUi {
         if self.is_playing{
             let mut inputs=HashSet::new();  //zmienic na wszystkie streamem
             ui.input(|i|{
-                if i.key_down(egui::Key::A){
-                    inputs.insert(egui::Key::A);
-                }
-                if i.key_down(egui::Key::S){
-                    inputs.insert(egui::Key::S);
-
-                }
-                if i.key_down(egui::Key::D){
-                    inputs.insert(egui::Key::D);
-
-                }
-                if i.key_down(egui::Key::W){
-                    inputs.insert(egui::Key::W);
-
+                for key in &i.keys_down{
+                    inputs.insert(*key);
                 }
             });
-            game::collect_input(self.runtime_scene.as_mut().unwrap(),inputs);
-            update_character(self.runtime_scene.as_mut().unwrap());
+            game::collect_input(self.runtime_scene.as_mut().unwrap(),&inputs);
+            update_character(self.runtime_scene.as_mut().unwrap(),&inputs);
         }
 
 

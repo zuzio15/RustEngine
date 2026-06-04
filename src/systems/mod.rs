@@ -9,4 +9,6 @@ pub use vector2d::Vector2d;
 
 pub use collision::*;
 
+pub use interactions::*;
+
 pub use interactions::Interaction;

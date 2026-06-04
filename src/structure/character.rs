@@ -18,7 +18,7 @@ pub struct Character {
     pub is_moving: bool,
     pub final_movement_position: Option<Vector2d>, //tymczasowe , usunąc potem
     pub movement_counter: i32,
-    pub interactions: HashMap<egui::Key,Interaction> //moze potem hashset Interaction zamiast jednej
+    pub interactions: Vec<Interaction>
 
 }
 
@@ -36,7 +36,7 @@ impl Character {
             is_moving:false,
             final_movement_position: None,
             movement_counter: 0,
-            interactions: HashMap::new(),
+            interactions: Vec::new(),
         }
 
     }

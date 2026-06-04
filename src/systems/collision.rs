@@ -93,7 +93,138 @@ pub fn check_collision(scene: &mut Scene) ->(bool,f32,Vector2d,i32){
 }
 
 
-pub fn check_pickable_item_collision(scene: &mut Scene,final_position: Vector2d) ->(bool,HashSet<i32>) {
+pub fn check_pickable_item_collision(scene: &mut Scene) -> (bool, HashSet<i32>) {
+    let mut broad_phase = HashSet::<i32>::new();
+    let mut items = HashSet::<i32>::new();
+
+    let character = &scene.character;
+
+    let min_x = (character.position.x / scene.cell_size as f32)
+        .min(
+            (character.position + character.velocity).x
+                / scene.cell_size as f32,
+        )
+        .floor() as i32;
+
+    let max_x = (
+        ((character.position.x + character.width)
+            / scene.cell_size as f32)
+            .max(
+                ((character.position + character.velocity).x
+                    + character.width)
+                    / scene.cell_size as f32,
+            )
+            .floor()
+    ) as i32;
+
+    let min_y = (character.position.y / scene.cell_size as f32)
+        .min(
+            (character.position + character.velocity).y
+                / scene.cell_size as f32,
+        )
+        .floor() as i32;
+
+    let max_y = (
+        ((character.position.y + character.height)
+            / scene.cell_size as f32)
+            .max(
+                ((character.position + character.velocity).y
+                    + character.height)
+                    / scene.cell_size as f32,
+            )
+            .floor()
+    ) as i32;
+
+    for x in min_x..=max_x {
+        for y in min_y..=max_y {
+            if scene.spatial_pickable_item_grid.contains_key(&(x, y)) {
+                broad_phase.extend(
+                    scene
+                        .spatial_pickable_item_grid
+                        .get(&(x, y))
+                        .unwrap(),
+                );
+            }
+        }
+    }
+
+    let character_center = Vector2d::new(
+        character.position.x + character.width / 2.0,
+        character.position.y + character.height / 2.0,
+    );
+
+    for item_id in broad_phase.iter() {
+        let item = scene.items.get(item_id).unwrap();
+
+        let item_center = Vector2d::new(
+            item.position.x + item.width / 2.0,
+            item.position.y + item.height / 2.0,
+        );
+
+        let overlap_x =
+            (item_center.x - character_center.x).abs()
+                < item.width / 2.0 + character.width / 2.0;
+
+        let overlap_y =
+            (item_center.y - character_center.y).abs()
+                < item.height / 2.0 + character.height / 2.0;
+
+        let (t_x_min, t_x_max) = if character.velocity.x != 0.0 {
+            let t1 =
+                ((item_center.x - item.width / 2.0 - character.width / 2.0)
+                    - character_center.x)
+                    / character.velocity.x;
+
+            let t2 =
+                ((item_center.x + item.width / 2.0 + character.width / 2.0)
+                    - character_center.x)
+                    / character.velocity.x;
+
+            (t1.min(t2), t1.max(t2))
+        } else {
+            if overlap_x {
+                (f32::NEG_INFINITY, f32::INFINITY)
+            } else {
+                (f32::INFINITY, f32::NEG_INFINITY)
+            }
+        };
+
+        let (t_y_min, t_y_max) = if character.velocity.y != 0.0 {
+            let t1 =
+                ((item_center.y - item.height / 2.0 - character.height / 2.0)
+                    - character_center.y)
+                    / character.velocity.y;
+
+            let t2 =
+                ((item_center.y + item.height / 2.0 + character.height / 2.0)
+                    - character_center.y)
+                    / character.velocity.y;
+
+            (t1.min(t2), t1.max(t2))
+        } else {
+            if overlap_y {
+                (f32::NEG_INFINITY, f32::INFINITY)
+            } else {
+                (f32::INFINITY, f32::NEG_INFINITY)
+            }
+        };
+
+        let t_enter = t_x_min.max(t_y_min);
+        let t_exit = t_x_max.min(t_y_max);
+
+        if t_enter < t_exit
+            && t_enter >= 0.0
+            && t_enter <= 1.0
+            && t_exit >= 0.0
+        {
+            items.insert(*item_id);
+        }
+    }
+
+    (!items.is_empty(), items)
+}
+
+/*pub fn check_pickable_item_collision(scene: &mut Scene,final_position: Vector2d) ->(bool,HashSet<i32>) {
     let mut broad_phase = HashSet::<i32>::new();
     let mut items = HashSet::<i32>::new();
     let character = &scene.character;
@@ -139,8 +270,12 @@ pub fn check_pickable_item_collision(scene: &mut Scene,final_position: Vector2d)
 
 
     }
-    (false, items) //czy tak to zostawic?
+    (false, items) 
 }
+
+
+
+ */
 
 
 

@@ -2,34 +2,44 @@ use std::collections::HashSet;
 use eframe::egui;
 use eframe::egui::Key;
 use crate::structure::{Item, Scene};
+use crate::systems::Vector2d;
 
 #[derive(Debug,Clone)]
 pub enum InteractionType{
-    Edit, //dane do edycji
-    Delete(i32), //id
+    Edit(i32,EditData), //dodac dane do edycji
+    Delete,
     //Add?
 }
 
 #[derive(Debug,Clone)]
 pub enum InteractionTrigger{
-    Collision(i32),  //wziasc item id do kolizji
+    Collision(i32),  
     Keyboard(Key),
-    Item(i32), //sprawdzic czy mam item  //jednorazuwa na pickup?
-    Distance(f32)
+    Item(i32), 
+    Distance(f32),
+    ItemPickUp(i32)
 }
 
 #[derive(Clone)]
 
 pub struct Interaction{
     pub i_type: InteractionType,
-    pub triggers: HashSet<InteractionTrigger>,
-    pub object: Item,
+    pub triggers: Vec<InteractionTrigger>,
+    pub object: i32,
 
+}
+#[derive(Debug,Clone,Copy)]
+pub struct EditData{
+    pub position: Option<Vector2d>,
+    pub width: Option<f32>,
+    pub height: Option<f32>,
+    pub is_solid: Option<bool>,
+    pub is_pickable: Option<bool>,
 }
 
 impl Interaction{
 
-    pub fn new(i_type: InteractionType, triggers: HashSet<InteractionTrigger>, object: Item)->Interaction{
+    pub fn new(i_type: InteractionType, triggers: Vec<InteractionTrigger>, object: i32)->Interaction{
         Interaction{
             i_type,
             triggers,
@@ -37,34 +47,57 @@ impl Interaction{
         }
     }
 
-    pub fn can_interact(&self,scene: &Scene)->bool{
+    pub fn can_interact(&self,scene: &Scene,hit_item:bool,pick_up_items:&HashSet<i32>,keys: &HashSet<Key>)->bool{
         let mut counter=0;
         for trigger in &self.triggers{
             match trigger {
-                InteractionTrigger::Collision(item_id)=>{},
+                InteractionTrigger::Collision(item_id)=>{
+                    //jeszcze pomyslec co jak nie pickable item kolizja !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+                    if pick_up_items.contains(item_id){
+                        counter+=1;
+                    }
+                    
+                },
                 InteractionTrigger::Item(item_id)=>{
                     if scene.character.inventory.iter().any(|item| item.item_id==*item_id){
                         counter+=1;
                     }
                 },
-                InteractionTrigger::Distance(distance)=>{
-                    if (scene.character.position-self.object.position).length()<=*distance{
+                InteractionTrigger::ItemPickUp(item_id)=>{
+                    if pick_up_items.contains(item_id){
                         counter+=1;
                     }
                 },
-                InteractionTrigger::Keyboard(Key)=>{
-
+                InteractionTrigger::Distance(distance)=>{
+                    if (scene.character.position-scene.get_item(self.object).position).length()<=*distance{
+                        counter+=1;
+                    }
+                },
+                InteractionTrigger::Keyboard(key)=>{
+                    if keys.contains(key){
+                        counter+=1;
+                    }
                 }
             }
         }
-
-        //jak spelnia wszystkie warunki to true
+        
         self.triggers.len()== counter
 
     }
 
-    pub fn execute_interaction(){
-        //jak przejdzie can_interact to to wywołujemy
+    pub fn execute_interaction(&self, scene: &mut Scene){
+        match self.i_type {
+            InteractionType::Delete =>{
+                if scene.items.contains_key(&self.object){
+                    scene.delete_item(self.object);
+                }
+
+            },
+            InteractionType::Edit(item_id,data)=>{
+                scene.edit_item(item_id,data);
+            }
+            
+        }
     }
 }
 
