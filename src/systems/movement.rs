@@ -14,7 +14,7 @@ pub fn move_character(scene: &mut Scene) ->(bool,HashSet<i32>){
     let original_vel = scene.character.velocity;
     scene.character.velocity =Vector2d::new(0.0, 0.1f32);
 
-        let (_,_,norm,_)=check_collision(scene);
+        let (_,_,norm,_,_)=check_collision(scene);
 
     scene.character.velocity= original_vel;
 
@@ -31,7 +31,7 @@ pub fn move_character(scene: &mut Scene) ->(bool,HashSet<i32>){
             }
 
         }
-        let (collision,time,norm,_)=check_collision(scene);
+        let (collision,time,norm,potential_item_id,col_item)=check_collision(scene);
 
         if !collision{
             if scene.character.movement_counter!=scene.frames{
@@ -68,7 +68,7 @@ pub fn move_character(scene: &mut Scene) ->(bool,HashSet<i32>){
         scene.character.final_movement_position=Some(final_position) ;
         */
 
-    let (hit_items,items) =check_pickable_item_collision(scene);
+    let (hit_items, mut items) =check_pickable_item_collision(scene);
         scene.character.velocity=scene.character.velocity*scene.frames as f32;
 
 
@@ -78,6 +78,9 @@ pub fn move_character(scene: &mut Scene) ->(bool,HashSet<i32>){
                 println!("pdnioslem itemek!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!");
             }
         }
+    if col_item{
+        items.insert(potential_item_id);
+    }
     
         (hit_items,items)
 

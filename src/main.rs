@@ -27,7 +27,8 @@ fn main() {
 
     scene.add_block(Vector2d::new(10f32,300f32),300f32,10f32,true);
 
-    scene.add_item(Vector2d::new(200f32,200f32),30f32,30f32,true,true);
+
+    scene.add_item(Vector2d::new(200f32,200f32),30f32,30f32,true,false);
     scene.add_item(Vector2d::new(300f32,300f32),30f32,30f32,true,false);
 
     scene.character.interactions.push(Interaction::new(Delete,Vec::from([InteractionTrigger::ItemPickUp(0)]),1));

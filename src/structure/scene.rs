@@ -10,7 +10,7 @@ pub struct Scene {
     pub next_block_id:i32,
     pub next_item_id: i32,
     pub spatial_block_grid: HashMap<(i32, i32),Vec<i32>>,  //tylko bloki solid?  //1 hasjmap na wszystko solid, 2 na interktowalne rzeczy??? -tak
-    pub spatial_item_grid: HashMap<(i32, i32),Vec<i32>>,
+    pub spatial_item_grid: HashMap<(i32, i32),Vec<i32>>, //tylko solid itemki
     pub spatial_pickable_item_grid:  HashMap<(i32, i32),Vec<i32>>,
     pub(crate) cell_size: i32,
     pub(crate) frames: i32,
@@ -42,7 +42,8 @@ impl Scene {
         &self.items[&item_id]
     }
 
-    pub fn edit_item(&mut self, item_id:i32, data: EditData) {  //Trzeba zmienic spatial grid przy zmianie rozmiaru/pozycji
+    pub fn edit_item(&mut self, item_id:i32, data: EditData) {
+        self.delete_item_from_grid(item_id);
         if data.position !=None{
             self.items.get_mut(&item_id).unwrap().position=data.position.unwrap();
         }
@@ -58,6 +59,10 @@ impl Scene {
         if data.is_pickable !=None{
             self.items.get_mut(&item_id).unwrap().is_pickable=data.is_pickable.unwrap();
         }
+
+
+        self.add_item_to_grid(item_id);
+
     }
 
     pub(crate) fn add_block(&mut self,position:Vector2d, width: f32, height: f32, is_solid: bool ) {
@@ -110,11 +115,21 @@ impl Scene {
         let item = Item::new(self.next_item_id,position,width,height,is_solid,is_pickable);
         self.items.insert(item.item_id , item);
 
-        let min_x= (position.x/self.cell_size as f32).floor() as i32;
-        let max_x= ((position.x+width)/self.cell_size as f32).floor() as i32;
-        let min_y= (position.y/self.cell_size as f32).floor() as i32;
-        let max_y= ((position.y+height)/self.cell_size as f32).floor() as i32;
-        if is_solid==true{
+        self.add_item_to_grid(self.next_item_id);
+
+        self.next_item_id+=1;
+    }
+
+    pub fn add_item_to_grid(&mut self,item_id : i32){
+
+        let item=self.items.get(&item_id).unwrap();
+
+        let min_x= (item.position.x/self.cell_size as f32).floor() as i32;
+        let max_x= ((item.position.x+item.width)/self.cell_size as f32).floor() as i32;
+        let min_y= (item.position.y/self.cell_size as f32).floor() as i32;
+        let max_y= ((item.position.y+item.height)/self.cell_size as f32).floor() as i32;
+
+        if item.is_solid==true && item.is_pickable==false {
             for i in min_x ..=max_x {
                 for j in  min_y ..=max_y {
                     self.spatial_item_grid.entry( (i, j) ).or_insert_with(Vec::new)
@@ -123,7 +138,7 @@ impl Scene {
                 }
             }
         }
-        if is_pickable==true{
+        if item.is_pickable==true{
             for i in min_x ..=max_x {
                 for j in  min_y ..=max_y {
                     self.spatial_pickable_item_grid.entry( (i, j) ).or_insert_with(Vec::new)
@@ -132,18 +147,20 @@ impl Scene {
                 }
             }
         }
-
-        self.next_item_id+=1;
     }
 
     pub(crate) fn delete_item(&mut self, item_id: i32){
+        self.delete_item_from_grid(item_id);
+        self.items.remove(&item_id);
+    }
 
+    pub fn delete_item_from_grid(&mut self,item_id:i32){
         let item=self.items.get(&item_id).unwrap();
         let min_x= (item.position.x/self.cell_size as f32).floor() as i32;
         let max_x= ((item.position.x+item.width)/self.cell_size as f32).floor() as i32;
         let min_y= (item.position.y/self.cell_size as f32).floor() as i32;
         let max_y= ((item.position.y+item.height)/self.cell_size as f32).floor() as i32;
-        if item.is_solid==true{
+        if item.is_solid==true  && item.is_pickable==false{
             for i in min_x ..=max_x {
                 for j in  min_y ..=max_y {
                     self.spatial_item_grid.get_mut(&(i, j)).unwrap().retain(|&x| x != item_id);
@@ -159,8 +176,6 @@ impl Scene {
                 }
             }
         }
-        
-        self.items.remove(&item_id);
     }
 
     pub(crate) fn pickup_item(&mut self, item_id:&i32 ){

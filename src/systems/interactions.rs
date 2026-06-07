@@ -6,7 +6,7 @@ use crate::systems::Vector2d;
 
 #[derive(Debug,Clone)]
 pub enum InteractionType{
-    Edit(i32,EditData), //dodac dane do edycji
+    Edit(i32,EditData),
     Delete,
     //Add?
 }
@@ -37,7 +37,7 @@ pub struct EditData{
     pub is_pickable: Option<bool>,
 }
 
-impl Interaction{
+impl Interaction{  //interaction composite i potem pokolei interakcje z listy z 1 triggerem (zapetlanie pod 1 rzecz)
 
     pub fn new(i_type: InteractionType, triggers: Vec<InteractionTrigger>, object: i32)->Interaction{
         Interaction{
@@ -94,7 +94,9 @@ impl Interaction{
 
             },
             InteractionType::Edit(item_id,data)=>{
-                scene.edit_item(item_id,data);
+                if scene.items.contains_key(&self.object){
+                    scene.edit_item(item_id,data);                }
+
             }
             
         }

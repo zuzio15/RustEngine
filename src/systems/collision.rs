@@ -3,9 +3,16 @@ use crate::structure::{Scene};
 use crate::systems::Vector2d;
 
 //return true if colliding
-pub fn check_collision(scene: &mut Scene) ->(bool,f32,Vector2d,i32){
-     check_block_collision(scene)
-     //|| check_item_collision(scene);
+pub fn check_collision(scene: &mut Scene) ->(bool,f32,Vector2d,i32,bool){
+    let (collision,time,norm,id)=check_block_collision(scene);
+    let (collision2,time2,norm2,id2)=  check_item_collision(scene);
+
+    if time2<time{
+        (collision2,time2,norm2,id2,true)
+    }
+    else {
+        (collision,time,norm,id,false)
+    }
 
 }
 
@@ -31,7 +38,6 @@ pub fn check_collision(scene: &mut Scene) ->(bool,f32,Vector2d,i32){
     let character_center= Vector2d::new(scene.character.position.x+scene.character.width/2.0,scene.character.position.y+scene.character.height/2.0);
 
     let mut t_enter_min=1f32;
-    //let mut hit_x = false;
     let mut hit_block_id=-1;
     let mut final_t_x = 0f32;
     let mut final_t_y = 0f32;
@@ -85,6 +91,85 @@ pub fn check_collision(scene: &mut Scene) ->(bool,f32,Vector2d,i32){
         }
 
         return(true, t_enter_min, norm, hit_block_id); // czy tu dac - przy norm?
+    }
+
+
+    (false,1f32,Vector2d{x:0f32,y:0f32},-1) //czy tak to zostawic?
+
+}
+
+fn check_item_collision(scene: &mut Scene) ->(bool,f32,Vector2d,i32){
+    let mut broad_phase = HashSet::<i32>::new();
+    let character = &scene.character;
+    let min_x=(character.position.x/scene.cell_size as f32).min(((character.position+scene.character.velocity).x)/scene.cell_size as f32).floor() as i32;
+    let max_x=(((character.position.x+character.width)/scene.cell_size as f32).max(((character.position+character.velocity).x+character.width)/scene.cell_size as f32).floor()) as i32;
+    let min_y=(character.position.y/scene.cell_size as f32).min(((character.position+character.velocity).y)/scene.cell_size as f32).floor() as i32;
+    let max_y=(((character.position.y+character.height)/scene.cell_size as f32).max(((character.position+character.velocity).y+character.height)/scene.cell_size as f32).floor()) as i32;
+
+    for x in min_x..=max_x {
+        for y in min_y..=max_y {
+            if scene.spatial_item_grid.contains_key(&(x, y)){
+                broad_phase.extend(scene.spatial_item_grid.get(&(x, y)).unwrap());
+            }
+        }
+    }
+
+    let character_center= Vector2d::new(scene.character.position.x+scene.character.width/2.0,scene.character.position.y+scene.character.height/2.0);
+
+    let mut t_enter_min=1f32;
+    let mut hit_item_id =-1;
+    let mut final_t_x = 0f32;
+    let mut final_t_y = 0f32;
+    for item_id in broad_phase.iter() {
+        let item = scene.items.get(item_id).unwrap();
+        let item_center =  Vector2d::new(item.position.x+ item.width/2.0, item.position.y+ item.height/2.0);
+        //println!("block_center: {:?}", block_center);
+
+        let overlap_x = (item_center.x - character_center.x).abs() < item.width/2.0 + scene.character.width/2.0;
+        let overlap_y = (item_center.y - character_center.y).abs() < item.height/2.0 + scene.character.height/2.0;
+
+        let (t_x_min, t_x_max) = if scene.character.velocity.x != 0f32 {
+            let t1 = ((item_center.x - item.width / 2.0 - scene.character.width / 2.0) - character_center.x) / scene.character.velocity.x;
+            let t2 = ((item_center.x + item.width / 2.0 + scene.character.width / 2.0) - character_center.x) / scene.character.velocity.x;
+            (t1.min(t2), t1.max(t2))
+        } else {
+            if overlap_x { (f32::NEG_INFINITY, f32::INFINITY) } else { (f32::INFINITY, f32::NEG_INFINITY) }
+        };
+
+        let (t_y_min, t_y_max) = if scene.character.velocity.y != 0f32 {
+            let t1 = ((item_center.y - item.height / 2.0 - scene.character.height / 2.0) - character_center.y) / scene.character.velocity.y;
+            let t2 = ((item_center.y + item.height / 2.0 + scene.character.height / 2.0) - character_center.y) / scene.character.velocity.y;
+            (t1.min(t2), t1.max(t2))
+        } else {
+            if overlap_y { (f32::NEG_INFINITY, f32::INFINITY) } else { (f32::INFINITY, f32::NEG_INFINITY) }
+        };
+
+        let t_enter = t_x_min.max(t_y_min);
+        let t_exit = t_x_max.min(t_y_max);
+
+        // Sprawdzanie warunku kolizji
+        if t_enter < t_exit && t_enter >= 0f32 && t_enter <= 1f32 && t_exit >= 0f32 {
+            if t_enter < t_enter_min {
+                t_enter_min = t_enter;
+                hit_item_id = *item_id;
+                final_t_x = t_x_min;
+                final_t_y = t_y_min;
+            }
+        }
+
+    }
+    if t_enter_min<1f32{
+        let mut norm = Vector2d::new(0f32, 0f32);
+        let epsilon = 0.00001f32;
+
+        if (t_enter_min - final_t_x).abs() < epsilon {
+            norm.x = scene.character.velocity.x.signum();
+        }
+        if (t_enter_min - final_t_y).abs() < epsilon {
+            norm.y = scene.character.velocity.y.signum();
+        }
+
+        return(true, t_enter_min, norm, hit_item_id); // czy tu dac - przy norm?
     }
 
 
