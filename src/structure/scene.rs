@@ -1,6 +1,7 @@
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
+use eframe::egui::Color32;
 use crate::structure::{Block, Item, Character};
-use crate::systems::{EditData, Vector2d};
+use crate::systems::{EditData, Variable, Vector2d};
 
 #[derive(Clone)]
 pub struct Scene {
@@ -16,6 +17,7 @@ pub struct Scene {
     pub(crate) frames: i32,
     pub(crate) time:f32,
     pub(crate) gravity:f32,
+    pub (crate) variables: HashMap<String,Variable>, //temp, jak potem bedzie struct w game to tam trzymac bo ma byc takie same miedzy scenami
 }
 
 
@@ -35,6 +37,7 @@ impl Scene {
             frames: 30,   //tego tez nie !!!
             time: 0f32,
             gravity: 150f32, //tego tez nie
+            variables: HashMap::new(),
         }
     }
 
@@ -43,7 +46,9 @@ impl Scene {
     }
 
     pub fn edit_item(&mut self, item_id:i32, data: EditData) {
+        println!("edit item");
         self.delete_item_from_grid(item_id);
+        println!("ify item");
         if data.position !=None{
             self.items.get_mut(&item_id).unwrap().position=data.position.unwrap();
         }
@@ -60,13 +65,13 @@ impl Scene {
             self.items.get_mut(&item_id).unwrap().is_pickable=data.is_pickable.unwrap();
         }
 
-
+        println!("addujemy item");
         self.add_item_to_grid(item_id);
 
     }
 
-    pub(crate) fn add_block(&mut self,position:Vector2d, width: f32, height: f32, is_solid: bool ) {
-        let block =Block::new(self.next_block_id,position,width,height,is_solid);
+    pub(crate) fn add_block(&mut self,position:Vector2d, width: f32, height: f32, is_solid: bool,color:Color32 ) {
+        let block =Block::new(self.next_block_id,position,width,height,is_solid,color);
         self.blocks.insert(block.block_id, block);
 
         let min_x= (position.x/self.cell_size as f32).floor() as i32;
@@ -111,8 +116,8 @@ impl Scene {
     }
 
 
-    pub(crate) fn add_item(&mut self, position:Vector2d, width: f32, height: f32, is_solid: bool, is_pickable: bool) {
-        let item = Item::new(self.next_item_id,position,width,height,is_solid,is_pickable);
+    pub(crate) fn add_item(&mut self, position:Vector2d, width: f32, height: f32, is_solid: bool, is_pickable: bool,color:Color32) {
+        let item = Item::new(self.next_item_id,position,width,height,is_solid,is_pickable,color);
         self.items.insert(item.item_id , item);
 
         self.add_item_to_grid(self.next_item_id);
@@ -133,7 +138,7 @@ impl Scene {
             for i in min_x ..=max_x {
                 for j in  min_y ..=max_y {
                     self.spatial_item_grid.entry( (i, j) ).or_insert_with(Vec::new)
-                        .push(self.next_item_id);
+                        .push(item_id);
 
                 }
             }
@@ -142,7 +147,7 @@ impl Scene {
             for i in min_x ..=max_x {
                 for j in  min_y ..=max_y {
                     self.spatial_pickable_item_grid.entry( (i, j) ).or_insert_with(Vec::new)
-                        .push(self.next_item_id);
+                        .push(item_id);
 
                 }
             }
@@ -150,7 +155,9 @@ impl Scene {
     }
 
     pub(crate) fn delete_item(&mut self, item_id: i32){
+        println!("robie delete from grid");
         self.delete_item_from_grid(item_id);
+        println!("robie remove");
         self.items.remove(&item_id);
     }
 

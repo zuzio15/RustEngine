@@ -1,5 +1,6 @@
 use std::collections::{HashMap, HashSet};
 use eframe::egui;
+use eframe::egui::Color32;
 use crate::structure::Item;
 use crate::systems::{Interaction, Vector2d};
 
@@ -18,12 +19,13 @@ pub struct Character {
     pub is_moving: bool,
     pub final_movement_position: Option<Vector2d>, //tymczasowe , usunąc potem
     pub movement_counter: i32,
-    pub interactions: Vec<Interaction>
+    pub interactions: Vec<Interaction>,
+    pub(crate) color: Color32
 
 }
 
 impl Character {
-    pub fn new(character_id: i32, position:Vector2d, width: f32, height: f32, velocity: Vector2d, speed: f32,inventory: HashSet<Item>, is_solid: bool) -> Character {
+    pub fn new(character_id: i32, position:Vector2d, width: f32, height: f32, velocity: Vector2d, speed: f32,inventory: HashSet<Item>, is_solid: bool,color:Color32) -> Character {
         Character {
             character_id,
             position,
@@ -37,6 +39,7 @@ impl Character {
             final_movement_position: None,
             movement_counter: 0,
             interactions: Vec::new(),
+            color
         }
 
     }

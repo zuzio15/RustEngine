@@ -5,8 +5,9 @@ use crate::systems::Vector2d;
 //return true if colliding
 pub fn check_collision(scene: &mut Scene) ->(bool,f32,Vector2d,i32,bool){
     let (collision,time,norm,id)=check_block_collision(scene);
+    println!("bloki sprawdzone");
     let (collision2,time2,norm2,id2)=  check_item_collision(scene);
-
+    println!("itemki sprawdzone");
     if time2<time{
         (collision2,time2,norm2,id2,true)
     }
@@ -110,6 +111,7 @@ fn check_item_collision(scene: &mut Scene) ->(bool,f32,Vector2d,i32){
         for y in min_y..=max_y {
             if scene.spatial_item_grid.contains_key(&(x, y)){
                 broad_phase.extend(scene.spatial_item_grid.get(&(x, y)).unwrap());
+                println!("broad phase: {:?}",broad_phase);
             }
         }
     }
@@ -121,6 +123,7 @@ fn check_item_collision(scene: &mut Scene) ->(bool,f32,Vector2d,i32){
     let mut final_t_x = 0f32;
     let mut final_t_y = 0f32;
     for item_id in broad_phase.iter() {
+        println!("id: {}",item_id);
         let item = scene.items.get(item_id).unwrap();
         let item_center =  Vector2d::new(item.position.x+ item.width/2.0, item.position.y+ item.height/2.0);
         //println!("block_center: {:?}", block_center);

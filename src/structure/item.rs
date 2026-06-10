@@ -1,4 +1,5 @@
 use std::hash::{Hash, Hasher};
+use eframe::egui::Color32;
 use crate::systems::Vector2d;
 
 #[derive(Clone)]
@@ -11,10 +12,11 @@ pub struct Item{
     pub(crate) height: f32,
     pub(crate) is_solid: bool,
     pub(crate) is_pickable: bool,
+    pub(crate) color: Color32
 }
 
 impl Item{
-    pub(crate) fn new(item_id: i32, position: Vector2d, width: f32, height: f32, is_solid: bool, is_pickable: bool) ->Item{
+    pub(crate) fn new(item_id: i32, position: Vector2d, width: f32, height: f32, is_solid: bool, is_pickable: bool,color:Color32) ->Item{
         Item{
             item_id,
             position,
@@ -22,6 +24,7 @@ impl Item{
             height,
             is_solid,
             is_pickable,
+            color
         }
 
     }

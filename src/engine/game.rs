@@ -38,15 +38,22 @@ pub fn collect_input(scene: &mut Scene,inputs:&HashSet<Key>){
 pub fn update_character(scene:&mut Scene,keys: &HashSet<Key>){
 
     let (hit_item,items)=move_character(scene);
-    let mut checked_interactions =Vec::<Interaction>::new();
-    for interaction in scene.character.interactions.iter(){
-        if Interaction::can_interact(interaction,scene,hit_item,&items,keys) {
-            checked_interactions.push(interaction.clone());
+    
+
+    let mut to_execute = Vec::new();
+
+    for (i, interaction) in scene.character.interactions.iter().enumerate() {
+        if interaction.can_interact(scene, hit_item, &items, keys) {
+            to_execute.push(i);
         }
     }
-    for interaction in checked_interactions{
-        println!("ROBIE INTERAKCJE");
-        Interaction::execute_interaction(&interaction,scene);
+
+    for i in to_execute {
+        let mut interaction = scene.character.interactions.remove(i);  //bardzo tymczasowe rozwiązanie
+
+        interaction.execute_interaction(scene);
+
+        scene.character.interactions.insert(i, interaction);
     }
     //println!("odpalam move character");
     println!("test");

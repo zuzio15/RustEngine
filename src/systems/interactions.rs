@@ -7,7 +7,9 @@ use crate::systems::Vector2d;
 #[derive(Debug,Clone)]
 pub enum InteractionType{
     Edit(i32,EditData),
-    Delete,
+    Delete(i32),
+    IncrementVariable(String,i32), //zmienic na change i reszta dzialan
+    SetVariable(String,i32),
     //Add?
 }
 
@@ -16,16 +18,17 @@ pub enum InteractionTrigger{
     Collision(i32),  
     Keyboard(Key),
     Item(i32), 
-    Distance(f32),
-    ItemPickUp(i32)
+    Distance(f32,i32),
+    ItemPickUp(i32),
+    VariableValue(String,i32),
 }
 
 #[derive(Clone)]
 
 pub struct Interaction{
-    pub i_type: InteractionType,
+    pub i_types: Vec<Vec<InteractionType>>, //na zewnątrz indeksowany , wewnętrz combo
     pub triggers: Vec<InteractionTrigger>,
-    pub object: i32,
+    pub index: usize
 
 }
 #[derive(Debug,Clone,Copy)]
@@ -37,13 +40,14 @@ pub struct EditData{
     pub is_pickable: Option<bool>,
 }
 
-impl Interaction{  //interaction composite i potem pokolei interakcje z listy z 1 triggerem (zapetlanie pod 1 rzecz)
+impl Interaction{
 
-    pub fn new(i_type: InteractionType, triggers: Vec<InteractionTrigger>, object: i32)->Interaction{
+    pub fn new(i_types: Vec<Vec<InteractionType>>, triggers: Vec<InteractionTrigger>)->Interaction{
         Interaction{
-            i_type,
+            i_types,
             triggers,
-            object
+            index: 0
+
         }
     }
 
@@ -68,13 +72,18 @@ impl Interaction{  //interaction composite i potem pokolei interakcje z listy z 
                         counter+=1;
                     }
                 },
-                InteractionTrigger::Distance(distance)=>{
-                    if (scene.character.position-scene.get_item(self.object).position).length()<=*distance{
+                InteractionTrigger::Distance(distance,item_id)=>{
+                    if (scene.character.position-scene.get_item(*item_id).position).length()<=*distance{
                         counter+=1;
                     }
                 },
                 InteractionTrigger::Keyboard(key)=>{
                     if keys.contains(key){
+                        counter+=1;
+                    }
+                }
+                InteractionTrigger::VariableValue(name,value)=>{
+                    if scene.variables.get(name).unwrap().value==*value{
                         counter+=1;
                     }
                 }
@@ -85,26 +94,49 @@ impl Interaction{  //interaction composite i potem pokolei interakcje z listy z 
 
     }
 
-    pub fn execute_interaction(&self, scene: &mut Scene){
-        match self.i_type {
-            InteractionType::Delete =>{
-                if scene.items.contains_key(&self.object){
-                    scene.delete_item(self.object);
-                }
+    pub fn execute_interaction(&mut self, scene: &mut Scene){
+        println!("Index na poczatku : {}",self.index);
+        let combo =&self.i_types[self.index];
+        for interaction in combo{
+            match interaction {
+                InteractionType::Delete(item_id) =>{
+                    if scene.items.contains_key(&item_id){
+                        println!("interakcja delete");
+                        scene.delete_item(*item_id);
+                        self.index=(self.index+1)%self.i_types.len();
+                    }
 
-            },
-            InteractionType::Edit(item_id,data)=>{
-                if scene.items.contains_key(&self.object){
-                    scene.edit_item(item_id,data);                }
+                    println!("DODAJE INDEX");
+                },
+                InteractionType::Edit(item_id,data)=>{
+                    println!("interakcja edit");
+                    if scene.items.contains_key(&item_id){
+                        scene.edit_item(*item_id,*data);
+                        self.index=(self.index+1)%self.i_types.len();
+                    }
+
+                    println!("DODAJE INDEX {}", self.index);
+
+
+
+                },
+                InteractionType::IncrementVariable(name,value)=>{
+                    scene.variables.get_mut(name).unwrap().add(*value);
+                    println!("interakcja increment variable nazwa: {} ,wartosc:{}",name,scene.variables.get(name).unwrap().value);
+                    self.index=(self.index+1)%self.i_types.len();
+                },
+                InteractionType::SetVariable(name,value)=>{
+                    scene.variables.get_mut(name).unwrap().set(*value);
+                    println!("interakcja set variable nazwa: {} ,wartosc:{}",name,scene.variables.get(name).unwrap().value);
+
+                    self.index=(self.index+1)%self.i_types.len();
+                },
 
             }
-            
         }
+
+
+
     }
 }
 
-
-//game:
-// can interact-> + item picked up
-// sprawdzamy po typach triggerow
-//jak ok to robimy interakcje

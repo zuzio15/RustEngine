@@ -2,12 +2,11 @@ use std::collections::HashSet;
 use eframe::App;
 use eframe::egui;
 use eframe::egui::{vec2, Color32, Pos2, Rect, Sense, Stroke, Vec2};
-use eframe::Frame;
 use crate::engine;
 use crate::engine::game;
 use crate::engine::game::update_character;
 use crate::structure::Scene;
-use crate::systems::{move_character, Vector2d};
+
 
 pub fn ui_main(scene: Scene) {
     let options = eframe::NativeOptions::default();
@@ -137,23 +136,23 @@ impl MyUi {
             //blocks rendering
             for (_,block) in scene.blocks.iter(){
                 painter.rect_filled(Rect{ min: Pos2{x:rect.min.x+block.position.x,y:rect.min.y+block.position.y}, max: Pos2{x:rect.min.x+block.position.x+block.width,y:rect.min.y+block.position.y+block.height} }
-                                    , (0), (Color32::from_rgb(10,228,216)));
+                                    , (0), block.color);
 
             }
             //items rendering
             for (_,item) in scene.items.iter(){
                 painter.rect_filled(Rect{ min: Pos2{x:rect.min.x+item.position.x,y:rect.min.y+item.position.y}, max: Pos2{x:rect.min.x+item.position.x+item.width,y:rect.min.y+item.position.y+item.height} }
-                                    , (0), (Color32::from_rgb(230,218,94)));
+                                    , (0), item.color);
 
             }
             painter.rect_filled(Rect{ min: Pos2{x:rect.min.x+scene.character.position.x,y:rect.min.y+scene.character.position.y}, max: Pos2{x:rect.min.x+scene.character.position.x+scene.character.width,y:rect.min.y+scene.character.position.y+scene.character.height} }
-                                , (0), (Color32::from_rgb(9,158,66)));
+                                , (0), scene.character.color);
         });
         //input for game
         if self.is_playing{
-            let mut inputs=HashSet::new();  //zmienic na wszystkie streamem
+            let mut inputs=HashSet::new();
             ui.input(|i|{
-                for key in &i.keys_down{
+                for key in &i.keys_down{ //zrobic wlasne key pressed
                     inputs.insert(*key);
                 }
             });
