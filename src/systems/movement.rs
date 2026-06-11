@@ -28,6 +28,7 @@ pub fn move_character(scene: &mut Scene) ->(bool,HashSet<i32>){
             if scene.character.velocity.y>0f32{
                 println!("USUWAM GRAWITACJE");
                 scene.character.velocity.y=0f32;
+                scene.character.is_jumping=false;
             }
 
         }
@@ -58,15 +59,7 @@ pub fn move_character(scene: &mut Scene) ->(bool,HashSet<i32>){
         println!("sprawdzilem kolizje");
         println!("czas zderzenia: {}",&time);
 
-        /*let final_position = if !collision{
-            scene.character.position+scene.character.velocity
-        }
-        else{
-            scene.character.position.lerp(&(scene.character.velocity+scene.character.position),time)
 
-        };
-        scene.character.final_movement_position=Some(final_position) ;
-        */
 
     let (hit_items, mut items) =check_pickable_item_collision(scene);
         scene.character.velocity=scene.character.velocity*scene.frames as f32;

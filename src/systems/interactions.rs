@@ -26,7 +26,7 @@ pub enum InteractionTrigger{
 #[derive(Clone,Debug)]
 
 pub struct Interaction{
-    pub i_types: Vec<Vec<InteractionType>>, //na zewnątrz indeksowany , wewnętrz combo
+    pub i_types: Vec<Vec<InteractionType>>,
     pub triggers: Vec<InteractionTrigger>,
     pub index: usize
 

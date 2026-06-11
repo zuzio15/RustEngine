@@ -17,10 +17,10 @@ pub struct Character {
     //acceleration: Vector2d
      is_solid: bool,
     pub is_moving: bool,
-    pub final_movement_position: Option<Vector2d>, //tymczasowe , usunąc potem
     pub movement_counter: i32,
     pub interactions: Vec<Interaction>,
-    pub(crate) color: Color32
+    pub(crate) color: Color32,
+    pub is_jumping:bool,
 
 }
 
@@ -36,11 +36,19 @@ impl Character {
             speed,
             inventory,
             is_moving:false,
-            final_movement_position: None,
             movement_counter: 0,
             interactions: Vec::new(),
-            color
+            color,
+            is_jumping:false,
         }
 
     }
+    pub(crate)  fn delete_interaction(&mut self, idx:usize) {
+        self.interactions.remove(idx);
+    }
+    
+    pub (crate) fn add_interaction(&mut self, interaction: Interaction) {
+        self.interactions.push(interaction);
+    }
+    
 }

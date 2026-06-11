@@ -5,9 +5,7 @@ use eframe::egui::Key;
 use crate::structure::Scene;
 use crate::systems::{check_pickable_item_collision, move_character, Vector2d,Interaction};
 
-pub fn game_main(scene: &mut Scene){
-    //potem przez to bedzie przechodzil caly input 
-}
+
 
 pub fn collect_input(scene: &mut Scene,inputs:&HashSet<Key>){
 
@@ -20,7 +18,13 @@ pub fn collect_input(scene: &mut Scene,inputs:&HashSet<Key>){
             egui::Key::A => { direction.x=direction.x-1f32;  },
             egui::Key::S => {direction.y=direction.y+1f32; },
             egui::Key::D => {direction.x=direction.x+1f32; },
-            egui::Key::W => {direction.y=direction.y-10f32; }, //na raziw ustawiam żeby bylo widac skok
+            egui::Key::W => {
+                if scene.character.is_jumping==false{
+                    direction.y=direction.y-5f32;
+                    scene.character.is_jumping=true;
+                }
+
+                 }, //na raziw ustawiam żeby bylo widac skok
             _=>{},
 
         }

@@ -36,7 +36,7 @@ impl Scene {
             cell_size:10, // nie hardkodowac!!!!!!!!!!!!!!!!!!!!!!!!!!!!
             frames: 30,   //tego tez nie !!!
             time: 0f32,
-            gravity: 150f32, //tego tez nie
+            gravity: 25f32, //tego tez nie
             variables: HashMap::new(),
         }
     }
@@ -190,6 +190,13 @@ impl Scene {
         self.character.inventory.insert(item);
         self.delete_item(*item_id);
 
+    }
+    
+    pub(crate) fn add_variable(&mut self, name:String, variable: Variable){
+        self.variables.insert(name, variable);
+    }
+    pub(crate) fn delete_variable(&mut self, name:String){
+        self.variables.remove(&name);
     }
     
 
