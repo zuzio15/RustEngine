@@ -23,7 +23,7 @@ pub enum InteractionTrigger{
     VariableValue(String,i32),
 }
 
-#[derive(Clone)]
+#[derive(Clone,Debug)]
 
 pub struct Interaction{
     pub i_types: Vec<Vec<InteractionType>>, //na zewnątrz indeksowany , wewnętrz combo
