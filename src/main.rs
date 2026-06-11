@@ -13,7 +13,7 @@ use crate::systems::InteractionType::{Delete, Edit, IncrementVariable};
 use crate::ui::ui_main;
 
 fn main() {
-    let mut character = Character::new(1,Vector2d::new(10f32,0f32),30f32,80f32,Vector2d::new(0f32,0f32),100f32, HashSet::new(),true,Color32::from_rgb(9,158,66));
+    let mut character = Character::new(1,Vector2d::new(20f32,20f32),30f32,80f32,Vector2d::new(0f32,0f32),100f32, HashSet::new(),true,Color32::from_rgb(9,158,66));
 
     let mut scene = Scene::new(character);
 
@@ -28,8 +28,13 @@ fn main() {
     scene.add_block(Vector2d::new(10f32,300f32),300f32,10f32,true,Color32::from_rgb(10,228,216));
 
 
+    
+
     scene.add_item(Vector2d::new(200f32,200f32),30f32,30f32,true,false,Color32::from_rgb(230,218,94));
     scene.add_item(Vector2d::new(300f32,300f32),30f32,30f32,true,false,Color32::from_rgb(230,218,94));
+
+
+
 
     scene.variables.insert("licznik".to_string(),Variable::new(5,Some(2000),Some(0)));
 

@@ -95,27 +95,22 @@ impl Interaction{
     }
 
     pub fn execute_interaction(&mut self, scene: &mut Scene){
-        println!("Index na poczatku : {}",self.index);
         let combo =&self.i_types[self.index];
         for interaction in combo{
             match interaction {
                 InteractionType::Delete(item_id) =>{
                     if scene.items.contains_key(&item_id){
-                        println!("interakcja delete");
                         scene.delete_item(*item_id);
                         self.index=(self.index+1)%self.i_types.len();
                     }
 
-                    println!("DODAJE INDEX");
                 },
                 InteractionType::Edit(item_id,data)=>{
-                    println!("interakcja edit");
                     if scene.items.contains_key(&item_id){
                         scene.edit_item(*item_id,*data);
                         self.index=(self.index+1)%self.i_types.len();
                     }
 
-                    println!("DODAJE INDEX {}", self.index);
 
 
 

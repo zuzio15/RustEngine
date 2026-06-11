@@ -9,7 +9,7 @@ use crate::systems::{check_pickable_item_collision, move_character, Vector2d,Int
 
 pub fn collect_input(scene: &mut Scene,inputs:&HashSet<Key>){
 
-    //if scene.character.is_moving { return; } //questionable?
+    
 
     let mut direction = Vector2d::new(0.0,0.0);
 
@@ -53,14 +53,13 @@ pub fn update_character(scene:&mut Scene,keys: &HashSet<Key>){
     }
 
     for i in to_execute {
-        let mut interaction = scene.character.interactions.remove(i);  //bardzo tymczasowe rozwiązanie
+        let mut interaction = scene.character.interactions.remove(i);  // tymczasowe rozwiązanie
 
         interaction.execute_interaction(scene);
 
         scene.character.interactions.insert(i, interaction);
     }
-    //println!("odpalam move character");
-    println!("test");
+    
     
 }
 

@@ -46,9 +46,7 @@ impl Scene {
     }
 
     pub fn edit_item(&mut self, item_id:i32, data: EditData) {
-        println!("edit item");
         self.delete_item_from_grid(item_id);
-        println!("ify item");
         if data.position !=None{
             self.items.get_mut(&item_id).unwrap().position=data.position.unwrap();
         }
@@ -65,7 +63,6 @@ impl Scene {
             self.items.get_mut(&item_id).unwrap().is_pickable=data.is_pickable.unwrap();
         }
 
-        println!("addujemy item");
         self.add_item_to_grid(item_id);
 
     }
@@ -155,9 +152,7 @@ impl Scene {
     }
 
     pub(crate) fn delete_item(&mut self, item_id: i32){
-        println!("robie delete from grid");
         self.delete_item_from_grid(item_id);
-        println!("robie remove");
         self.items.remove(&item_id);
     }
 
